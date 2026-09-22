@@ -1,0 +1,19 @@
+now/training/index.html
+  s_2904ef81d02b9f::t_5f28bcf26347df 831-832,1058,1134,1178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "b8a70d45219878000a605d4fe19e13a6a06f7de0",
+  "prompts": {},
+  "sessions": {
+    "s_2904ef81d02b9f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a0c9e8-dd82-7ae3-89d0-29beb18f05b5",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "Shreeram K <shreeram.k@jiostar.com>"
+    }
+  }
+}
