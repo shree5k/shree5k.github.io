@@ -828,8 +828,8 @@
         </div>
 
         <div class="protein-total">
-          <div class="protein-total-value"><span id="proteinTotal">25</span> g</div>
-          <div class="protein-status" id="proteinStatus">95 g remaining</div>
+          <div class="protein-total-value"><span id="proteinTotal">0</span> g</div>
+          <div class="protein-status" id="proteinStatus">120 g remaining</div>
         </div>
       </div>
 
@@ -1055,7 +1055,7 @@
 
     let todos = [];
     let todosWeekStart = getWeekStartKey();
-    let proteinEntries = { whey: 1 };
+    let proteinEntries = {};
     let proteinDay = getDateKey();
     const setTracker = {
       currentSet: 1,
@@ -1131,7 +1131,7 @@
 
           proteinEntries = isToday && parsed.entries && typeof parsed.entries === "object"
             ? { ...proteinEntries, ...parsed.entries }
-            : { whey: 1 };
+            : {};
           proteinDay = isToday ? parsed.day : getDateKey();
 
           if (proteinEntries.whey === true) proteinEntries.whey = 1;
@@ -1175,7 +1175,7 @@
       }
 
       if (proteinDay !== currentDay) {
-        proteinEntries = { whey: 1 };
+        proteinEntries = {};
         proteinDay = currentDay;
         changed = true;
       }
