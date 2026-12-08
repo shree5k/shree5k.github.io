@@ -36,7 +36,7 @@
         BlinkMacSystemFont,
         "Segoe UI",
         sans-serif;
-      background: var(--bg);
+      background: #c9bda7;
       color: var(--text);
       line-height: 1.5;
     }
@@ -52,25 +52,31 @@
       padding: 12px 0 80px;
     }
 
-    /* Sticky day navigation */
-    .section-heading {
+    .app-links {
       display: flex;
       justify-content: space-between;
-      gap: 16px;
-      align-items: baseline;
-      margin: 42px 0 16px;
-    }
-
-    .section-heading h2 {
-      font-size: 22px;
-      margin: 0;
-      letter-spacing: -0.025em;
-    }
-
-    .section-heading p {
-      margin: 0;
+      align-items: center;
+      gap: 12px;
+      margin: 0 0 12px;
+      font-size: 13px;
       color: var(--muted);
-      font-size: 14px;
+    }
+
+    .app-links a {
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      text-underline-offset: 3px;
+    }
+
+    .app-links button {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .week {
@@ -177,7 +183,6 @@
       border-color: var(--success);
     }
 
-    /* Workout area */
     .workout-panel {
       display: grid;
       grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.6fr);
@@ -187,7 +192,6 @@
 
     .card {
       background: var(--surface);
-      border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
     }
@@ -214,6 +218,25 @@
       letter-spacing: -0.04em;
     }
 
+    .workout-title-select {
+      display: block;
+      max-width: 100%;
+      margin: 6px 0 0;
+      padding: 0 30px 0 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      cursor: pointer;
+    }
+
+    .workout-title-select[hidden] {
+      display: none;
+    }
+
     .workout-description {
       margin: 8px 0 0;
       color: var(--muted);
@@ -227,10 +250,10 @@
 
     .exercise {
       display: grid;
-      grid-template-columns: 34px minmax(0, 1fr) auto;
+      grid-template-columns: 24px minmax(160px, 1fr) minmax(260px, 330px) 30px;
       align-items: center;
-      gap: 14px;
-      padding: 17px 24px;
+      gap: 12px;
+      padding: 14px 20px;
       border-bottom: 1px solid var(--border);
     }
 
@@ -251,16 +274,47 @@
       font-weight: 600;
     }
 
-    .exercise-meta {
-      margin-top: 3px;
-      font-size: 13px;
-      color: var(--muted);
+    .exercise-menu {
+      position: relative;
+      z-index: 2;
     }
 
-    .exercise-target {
-      font-size: 13px;
-      white-space: nowrap;
+    .exercise-menu summary {
+      display: grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
       color: var(--muted);
+      font-size: 21px;
+      line-height: 1;
+      cursor: pointer;
+      list-style: none;
+    }
+
+    .exercise-menu summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .exercise-menu summary:hover,
+    .exercise-menu[open] summary {
+      background: var(--surface-2);
+    }
+
+    .exercise-menu button {
+      position: absolute;
+      top: 32px;
+      right: 0;
+      width: max-content;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
     }
 
     .exercise.done .exercise-name {
@@ -268,7 +322,146 @@
       color: var(--muted);
     }
 
-    /* Sidebar */
+    .exercise-details {
+      display: grid;
+      grid-template-columns: 64px 80px minmax(80px, 1fr) 38px;
+      gap: 6px;
+      width: 100%;
+      align-items: center;
+    }
+
+    .exercise-details input {
+      width: 100%;
+      min-width: 0;
+      height: auto;
+      margin: 0;
+      padding: 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      background: var(--surface);
+      font: inherit;
+      cursor: text;
+    }
+
+    .exercise-details input[type="hidden"] {
+      display: none;
+    }
+
+    .exercise-notes-button {
+      height: 38px;
+      width: 38px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .exercise-notes-button.has-notes {
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .notes-dialog {
+      width: min(440px, calc(100% - 32px));
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .notes-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    .notes-dialog textarea {
+      width: 100%;
+      min-height: 130px;
+      margin: 10px 0 16px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+      font: inherit;
+    }
+
+    .notes-dialog input,
+    .notes-dialog select {
+      width: 100%;
+      margin: 6px 0 14px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font: inherit;
+    }
+
+    .notes-dialog-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .notes-dialog-actions button {
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .notes-dialog-actions .notes-cancel {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .exercise-previous {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 3px;
+    }
+
+    .workout-save {
+      padding: 16px 24px 22px;
+    }
+
+    .workout-save button {
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 16px;
+      background: var(--accent);
+      color: white;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .exercise-add-row {
+      padding: 8px 20px;
+    }
+
+    .exercise-add-row button {
+      padding: 5px 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .exercise-add-row button:hover {
+      color: var(--text);
+    }
+
+    .workout-save-status {
+      margin-left: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
     .side-stack {
       display: flex;
       flex-direction: column;
@@ -289,18 +482,6 @@
       margin: 0;
       font-size: 14px;
       color: var(--muted);
-    }
-
-    .rule {
-      margin-top: 16px;
-      padding: 13px 14px;
-      background: var(--surface-2);
-      border-radius: 12px;
-      font-size: 13px;
-    }
-
-    .rule strong {
-      color: var(--text);
     }
 
     .set-tracker {
@@ -446,83 +627,10 @@
       line-height: 0.9;
     }
 
-    .todo-form {
-      display: flex;
-      gap: 8px;
-    }
-
-    .todo-form input {
-      min-width: 0;
-      flex: 1;
-      padding: 9px 10px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--surface);
-    }
-
-    .todo-form button,
-    .todo-delete {
-      border: 0;
-      border-radius: 9px;
-      background: var(--accent);
-      color: white;
-      cursor: pointer;
-    }
-
-    .todo-form button {
-      padding: 9px 11px;
-      font-weight: 700;
-    }
-
-    .todo-list {
-      display: grid;
-      gap: 8px;
-      margin: 14px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .todo-item {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: var(--surface-2);
-      font-size: 13px;
-    }
-
-    .todo-item label {
-      display: flex;
-      min-width: 0;
-      flex: 1;
-      align-items: center;
-      gap: 9px;
-      cursor: pointer;
-    }
-
-    .todo-item span {
-      overflow-wrap: anywhere;
-    }
-
-    .todo-item.completed span {
-      color: var(--muted);
-      text-decoration: line-through;
-    }
-
-    .todo-delete {
-      width: 24px;
-      height: 24px;
-      font-size: 17px;
-      line-height: 1;
-    }
-
-    /* Protein calculator */
     .protein-calculator {
       margin-top: 42px;
       padding: 24px;
       background: var(--surface);
-      border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
     }
@@ -598,11 +706,6 @@
       cursor: pointer;
     }
 
-    .protein-entry:hover,
-    .protein-entry:focus-visible {
-      background: var(--surface-3, var(--surface-2));
-    }
-
     .protein-entry-name small {
       display: block;
       margin-top: 2px;
@@ -644,7 +747,6 @@
       font-size: 11px;
     }
 
-    /* Principles */
     .principles {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -658,7 +760,6 @@
     .principle {
       padding: 20px;
       background: var(--surface);
-      border: 1px solid var(--border);
       border-radius: 16px;
     }
 
@@ -685,7 +786,62 @@
       font-size: 12px;
     }
 
-    /* Responsive */
+    .progress-section {
+      margin-top: 42px;
+      padding: 22px;
+      background: var(--surface);
+      border-radius: var(--radius);
+    }
+
+    .progress-section h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+
+    .progress-section p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .weight-progress-row {
+      padding: 10px 0 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .weight-progress-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 2px;
+    }
+
+    .weight-progress-heading strong {
+      font-size: 15px;
+    }
+
+    .weight-progress-chart {
+      overflow-x: auto;
+    }
+
+    .weight-progress-chart svg {
+      display: block;
+      width: var(--chart-width);
+      height: 125px;
+    }
+
+    .weight-progress-chart text {
+      font-family: inherit;
+      font-size: 11px;
+      fill: var(--text);
+      text-anchor: middle;
+    }
+
+    .weight-progress-chart .workout-label {
+      fill: var(--muted);
+    }
+
     @media (max-width: 980px) {
       .workout-panel {
         grid-template-columns: 1fr;
@@ -702,12 +858,12 @@
         padding-top: 12px;
       }
 
-      .exercise {
-        grid-template-columns: 30px minmax(0, 1fr);
+      .exercise-list {
+        overflow-x: auto;
       }
 
-      .exercise-target {
-        grid-column: 2;
+      .exercise {
+        min-width: 570px;
       }
 
       .principles {
@@ -737,11 +893,15 @@
 <body>
   <main class="app">
 
+    <div class="app-links">
+      <span id="sheetStatus" role="status">Connecting to Google Sheets…</span>
+      <button id="sheetRetry" type="button" hidden>Retry connection</button>
+    </div>
+
     <section>
       <div class="week" id="weekGrid"></div>
     </section>
 
-    <!-- Selected workout -->
     <section id="workoutSection">
       <div class="workout-panel">
 
@@ -749,27 +909,20 @@
           <div class="workout-header">
             <div class="workout-kicker" id="workoutKicker"></div>
             <div class="workout-title" id="workoutTitle"></div>
+            <select class="workout-title-select" id="workoutTitleSelect" aria-label="Choose today's workout" hidden></select>
             <p class="workout-description" id="workoutDescription"></p>
           </div>
 
-          <div class="exercise-list" id="exerciseList"></div>
+          <div class="exercise-list" id="exerciseList">
+            <div class="exercise-add-row"><button id="addWorkoutItem" type="button">+ Add to workout type</button></div>
+          </div>
+          <div class="workout-save">
+            <button id="saveWorkout" type="button">Save workout</button>
+            <span class="workout-save-status" id="workoutSaveStatus" role="status"></span>
+          </div>
         </div>
 
         <div class="side-stack">
-
-          <div class="card side-card">
-            <h3>Progression rule</h3>
-
-            <div class="rule">
-              <strong>8 → 10 → 12 → 15 reps</strong><br />
-              Once the top end becomes easy, move to a harder variation.
-            </div>
-
-            <div class="rule">
-              <strong>Most sets: 1–3 reps in reserve.</strong><br />
-              You don't need to destroy yourself every set.
-            </div>
-          </div>
 
           <div class="card side-card set-tracker">
             <h3>Three-set timer</h3>
@@ -790,31 +943,6 @@
             </div>
           </div>
 
-          <div class="card side-card">
-            <h3>To-do</h3>
-
-            <form class="todo-form" id="todoForm">
-              <input
-                id="todoInput"
-                type="text"
-                placeholder="Add a reminder"
-                aria-label="New to-do item"
-                maxlength="120"
-              />
-              <button type="submit">Add</button>
-            </form>
-
-            <ul class="todo-list" id="todoList" aria-live="polite"></ul>
-          </div>
-
-          <div class="card side-card">
-            <h3>Recovery</h3>
-
-            <p>
-              Aim for 7–9 hours of sleep and enough food to support gradual
-              weight and strength increases.
-            </p>
-          </div>
 
         </div>
       </div>
@@ -841,43 +969,10 @@
       <div class="protein-note">Estimates: whey 25 g per scoop; yogurt 3.5 g, chicken 31 g and paneer 18 g per 100 g; eggs 6.3 g each.</div>
     </section>
 
-    <!-- Principles -->
-    <section class="principles-section">
-      <div class="principles">
-
-        <div class="principle">
-          <div class="principle-number">01</div>
-          <div class="principle-title">Progressive overload</div>
-          <div class="principle-text">
-            Do slightly more over time. More reps, harder variations or more load.
-          </div>
-        </div>
-
-        <div class="principle">
-          <div class="principle-number">02</div>
-          <div class="principle-title">Protein daily</div>
-          <div class="principle-text">
-            Aim around 1.6 g/kg/day as a practical muscle-building target.
-          </div>
-        </div>
-
-        <div class="principle">
-          <div class="principle-number">03</div>
-          <div class="principle-title">Don't chase exhaustion</div>
-          <div class="principle-text">
-            The goal is adaptation, not simply being destroyed after every workout.
-          </div>
-        </div>
-
-        <div class="principle">
-          <div class="principle-number">04</div>
-          <div class="principle-title">Upgrade when needed</div>
-          <div class="principle-text">
-            When 5 kg is no longer challenging, adjustable heavier dumbbells become the next upgrade.
-          </div>
-        </div>
-
-      </div>
+    <section class="progress-section" aria-labelledby="weightProgressTitle">
+      <h2 id="weightProgressTitle">Weight progress</h2>
+      <p>Weights recorded for the exercises in the workout shown above, in kg.</p>
+      <div id="weightProgressList"></div>
     </section>
 
     <div class="footer">
@@ -895,10 +990,292 @@
     </div>
   </div>
 
+  <dialog class="notes-dialog" id="notesDialog" aria-labelledby="notesDialogTitle">
+    <h2 id="notesDialogTitle">Exercise notes</h2>
+    <textarea id="notesDialogText" maxlength="500" aria-label="Exercise notes"></textarea>
+    <div class="notes-dialog-actions">
+      <button class="notes-cancel" id="notesCancel" type="button">Cancel</button>
+      <button id="notesSave" type="button">Save note</button>
+    </div>
+  </dialog>
+
+  <dialog class="notes-dialog" id="workoutDialog" aria-labelledby="workoutDialogTitle">
+    <h2 id="workoutDialogTitle">Add workout</h2>
+    <label for="newWorkoutName">Workout name</label>
+    <input id="newWorkoutName" maxlength="100" placeholder="e.g. Core & Mobility" />
+    <label for="newWorkoutFocus">Muscle / focus</label>
+    <input id="newWorkoutFocus" maxlength="80" placeholder="e.g. Core" />
+    <label for="newWorkoutExercises">Exercises (one per line)</label>
+    <textarea id="newWorkoutExercises" placeholder="e.g. Plank&#10;Dead bug"></textarea>
+    <label for="newWorkoutSets">Sets for each exercise</label>
+    <input id="newWorkoutSets" type="number" min="1" max="30" value="3" />
+    <label for="newWorkoutReps">Reps for each exercise (optional)</label>
+    <input id="newWorkoutReps" maxlength="50" placeholder="e.g. 10–20" />
+    <div id="workoutDialogError" class="workout-save-status" role="alert"></div>
+    <div class="notes-dialog-actions">
+      <button class="notes-cancel" id="workoutDialogCancel" type="button">Cancel</button>
+      <button id="workoutDialogSave" type="button">Add workout</button>
+    </div>
+  </dialog>
+
+  <dialog class="notes-dialog" id="workoutItemDialog" aria-labelledby="workoutItemDialogTitle">
+    <h2 id="workoutItemDialogTitle">Add exercise to workout</h2>
+    <label for="itemWorkoutType">Workout type</label>
+    <select id="itemWorkoutType"></select>
+    <label for="itemExerciseName">Exercise</label>
+    <select id="itemArchivedExercise"><option value="">Create a new exercise</option></select>
+    <input id="itemExerciseName" maxlength="100" placeholder="e.g. Incline push-up" />
+    <label for="itemTargetSets">Target sets</label>
+    <input id="itemTargetSets" type="number" min="1" max="30" value="3" />
+    <label for="itemTargetReps">Target reps (optional)</label>
+    <input id="itemTargetReps" maxlength="50" placeholder="e.g. 8–15 reps" />
+    <div id="workoutItemError" class="workout-save-status" role="alert"></div>
+    <div class="notes-dialog-actions">
+      <button class="notes-cancel" id="workoutItemCancel" type="button">Cancel</button>
+      <button id="workoutItemSave" type="button">Add exercise</button>
+    </div>
+  </dialog>
+
   <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxAINHyBMpddLnGAxerq_z1lMsSeLz6fYfIJ-DwRRXrnfw0v1_oqgnyE1o3kHwLEc0h7Q/exec";
+
+    let sheetReady = false;
+    let uiSaveTimer = null;
+    let proteinSaveTimer = null;
+    let uiSavePending = false;
+    let proteinSavePending = false;
+    let uiDirty = false;
+    let proteinDirty = false;
+    let connectingSheet = false;
+    let archivedExercises = {};
+    let sheetMutationQueue = Promise.resolve();
+    let pendingSheetMutations = 0;
+
+    function sendSheetInBackground(action, payload, { onSuccess, onError } = {}) {
+      pendingSheetMutations++;
+      setSheetStatus(`Syncing ${pendingSheetMutations} change${pendingSheetMutations === 1 ? "" : "s"} to Sheets…`);
+      const send = async () => {
+        try {
+          const result = await callSheet(action, payload);
+          pendingSheetMutations--;
+          onSuccess?.(result);
+          if (pendingSheetMutations === 0) {
+            if (result?.plans) applySheetData(result);
+            else if (action === "saveDailyChoice") connectSheet();
+            setSheetStatus("Saved in Google Sheets");
+          }
+        } catch (error) {
+          pendingSheetMutations--;
+          onError?.(error);
+          setSheetStatus(`Sheet save failed: ${error.message}`);
+        }
+      };
+      sheetMutationQueue = sheetMutationQueue.then(send, send);
+    }
+
+    function setSheetStatus(message) {
+      document.getElementById("sheetStatus").textContent = message;
+    }
+
+    function showSheetError(error) {
+      setSheetStatus(`Sheet error: ${error.message}. Changes are kept on this device.`);
+      document.getElementById("sheetRetry").hidden = false;
+    }
+
+    // CORS-proof API caller using JSONP (works on file://, localhost, and GitHub Pages)
+    function callSheet(action, payload = {}) {
+      return new Promise((resolve, reject) => {
+        const callbackName = "sheetCb_" + Math.random().toString(36).slice(2);
+        const script = document.createElement("script");
+        const url = new URL(SCRIPT_URL);
+        let settled = false;
+
+        url.searchParams.set("action", action);
+        url.searchParams.set("callback", callbackName);
+        if (action !== "getAppData") {
+          url.searchParams.set("payload", JSON.stringify(payload));
+        }
+
+        const cleanup = () => {
+          clearTimeout(timeout);
+          script.remove();
+          // A late response must never call a missing global function.
+          setTimeout(() => { delete window[callbackName]; }, 60000);
+        };
+
+        const timeout = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error("Request timed out. Try again"));
+        }, 20000);
+
+        window[callbackName] = (result) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (!result || result.status === "error") {
+            reject(new Error(result?.message || "Google Sheets error"));
+          } else {
+            resolve(result.data);
+          }
+        };
+
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error("Could not reach Apps Script. Ensure 'Who has access' is 'Anyone' and you deployed a New Version."));
+        };
+
+        script.src = url.href;
+        document.head.appendChild(script);
+      });
+    }
+
+    async function connectSheet() {
+      if (connectingSheet) return;
+      connectingSheet = true;
+      document.getElementById("sheetRetry").hidden = true;
+      setSheetStatus("Loading from Google Sheets…");
+      try {
+        const remote = await callSheet("getAppData");
+        if (!pendingSheetMutations) applySheetData(remote);
+        sheetReady = true;
+        setSheetStatus("Connected to Google Sheets");
+        if (uiDirty) queueUiSave();
+        if (proteinDirty) queueProteinSave();
+      } catch (error) {
+        showSheetError(error);
+      } finally {
+        connectingSheet = false;
+      }
+    }
+
+    function queueUiSave() {
+      uiDirty = true;
+      if (!sheetReady) { setSheetStatus("Saved on this device; waiting for Sheets"); return; }
+      clearTimeout(uiSaveTimer);
+      uiSaveTimer = setTimeout(async function flushUiSave() {
+        if (uiSavePending) { uiSaveTimer = setTimeout(flushUiSave, 300); return; }
+        uiSavePending = true;
+        uiDirty = false;
+        setSheetStatus("Saving changes to Google Sheets…");
+        try {
+          await callSheet("saveUiState", {
+            weekStart: state.weekStart,
+            completedDays: state.completedDays,
+            completedExercises: state.completedExercises,
+          });
+          if (!uiDirty) setSheetStatus("Changes saved in Google Sheets");
+        } catch (error) {
+          uiDirty = true;
+          showSheetError(error);
+        } finally {
+          uiSavePending = false;
+          if (uiDirty && document.getElementById("sheetRetry").hidden) queueUiSave();
+        }
+      }, 600);
+    }
+
+    function queueProteinSave() {
+      proteinDirty = true;
+      if (!sheetReady) { setSheetStatus("Saved on this device; waiting for Sheets"); return; }
+      clearTimeout(proteinSaveTimer);
+      proteinSaveTimer = setTimeout(async function flushProteinSave() {
+        if (proteinSavePending) { proteinSaveTimer = setTimeout(flushProteinSave, 300); return; }
+        proteinSavePending = true;
+        proteinDirty = false;
+        setSheetStatus("Saving protein to Google Sheets…");
+        try {
+          await callSheet("saveProtein", {
+            grams: getProteinTotal(),
+            entries: proteinEntries
+          });
+          if (!proteinDirty) setSheetStatus("Protein saved in Google Sheets");
+        } catch (error) {
+          proteinDirty = true;
+          showSheetError(error);
+        } finally {
+          proteinSavePending = false;
+          if (proteinDirty && document.getElementById("sheetRetry").hidden) queueProteinSave();
+        }
+      }, 700);
+    }
+
+    function applySheetData(data) {
+      if (!data || !Array.isArray(data.plans)) return;
+      const firstLoad = !sheetReady;
+      const byId = new Map(data.plans.map(plan => [plan.id, plan]));
+      archivedExercises = Object.fromEntries(data.plans.map(plan => [plan.id, plan.archivedExercises || []]));
+
+      schedule.forEach(day => {
+        const plan = byId.get(day.id);
+        if (!plan) return;
+        day.title = plan.name;
+        day.type = day.id === "sun" ? "Recovery" : day.id === "fri" ? "Cardio" : "Strength";
+        day.kicker = `${day.day} · ${plan.name}`;
+        day.description = `${plan.muscle} workout.`;
+        day.exercises = plan.exercises.map(item => [item.name, `${item.targetSets} sets`, item.targetReps, item.order - 1, item.id]);
+      });
+
+      workoutLog.customPlans = data.plans
+        .filter(plan => !schedule.some(day => day.id === plan.id))
+        .map(plan => ({
+          id: plan.id,
+          day: "Custom",
+          title: plan.name,
+          type: "Custom",
+          kicker: `Custom · ${plan.muscle}`,
+          description: `${plan.muscle} workout.`,
+          exercises: plan.exercises.map(item => [item.name, `${item.targetSets} sets`, item.targetReps, item.order - 1, item.id])
+        }));
+
+      workoutLog.planItems = {};
+      workoutLog.history = (data.allHistory || []).map(item => ({
+        date: item.date,
+        dayId: item.planId,
+        key: item.exerciseId,
+        name: item.exercise,
+        sets: item.sets,
+        reps: item.reps,
+        weight: item.weight,
+        notes: item.notes,
+        touched: true
+      }));
+
+      if (data.selectedPlanId) {
+        workoutLog.selectedPlans[getDateKey()] = data.selectedPlanId;
+      } else {
+        delete workoutLog.selectedPlans[getDateKey()];
+      }
+
+      if (firstLoad) {
+        proteinDay = getDateKey();
+        if (!proteinDirty && data.proteinEntries && typeof data.proteinEntries === "object" && Object.keys(data.proteinEntries).length) {
+          proteinEntries = data.proteinEntries;
+        }
+        if (!uiDirty && data.uiState && typeof data.uiState === "object") {
+          const remote = data.uiState;
+          if (remote.weekStart === getWeekStartKey()) {
+            state.completedDays = remote.completedDays || state.completedDays;
+            state.completedExercises = remote.completedExercises || state.completedExercises;
+          }
+        }
+      }
+
+      saveState(false);
+      saveProteinEntries(false);
+      saveWorkoutLog();
+
+      renderWeek();
+      renderWorkout();
+      renderProteinCalculator();
+    }
+
     const STORAGE_KEY = "muscleHealthPlan";
-    const TODO_STORAGE_KEY = "trainingTodos";
     const PROTEIN_STORAGE_KEY = "trainingProteinCalculator";
+    const WORKOUT_LOG_KEY = "trainingWorkoutLog";
     const PROTEIN_GOAL = 120;
     const PROTEIN_FOODS = {
       whey: { label: "Whey protein", proteinPerItem: 25, itemLabel: "scoops", unitLabel: "scoop" },
@@ -910,117 +1287,75 @@
 
     const schedule = [
       {
-        id: "mon",
-        day: "Mon",
-        title: "Full Body A",
-        type: "Strength",
-        category: "strength",
-        kicker: "Monday · Strength",
-        description:
-          "Push, pull, legs and arms. Controlled reps with challenging form.",
+        id: "mon", day: "Mon", title: "Chest & Triceps", type: "Strength",
+        kicker: "Monday · Chest & Triceps",
+        description: "Chest pressing and triceps work.",
         exercises: [
-          ["Push-ups", "4 sets", "8–20 reps"],
-          ["1-arm dumbbell row", "4 sets / side", "10–20 reps"],
-          ["Bulgarian split squat", "3 sets / leg", "8–15 reps"],
-          ["Dumbbell Romanian deadlift", "3 sets", "10–20 reps"],
-          ["Lateral raise", "3 sets", "12–20 reps"],
-          ["Dumbbell curl", "2–3 sets", "10–20 reps"],
-          ["Triceps extension", "2–3 sets", "10–20 reps"]
+          ["Push-ups", "4 sets", "8–20"],
+          ["Dumbbell floor press", "4 sets", "8–20"],
+          ["Feet-elevated push-up", "4 sets", "8–20"],
+          ["Triceps extension", "3 sets", "10–20"],
+          ["Overhead triceps extension", "3 sets", "10–20"]
         ]
       },
       {
-        id: "tue",
-        day: "Tue",
-        title: "Easy Run",
-        type: "Cardio",
-        category: "run",
-        kicker: "Tuesday · Running",
-        description:
-          "25–35 minutes at conversational pace. Finish feeling like you could do more.",
+        id: "tue", day: "Tue", title: "Back & Biceps", type: "Strength",
+        kicker: "Tuesday · Back & Biceps",
+        description: "Rows and curls with controlled form.",
         exercises: [
-          ["Easy run", "1 session", "25–35 min"],
-          ["Cool down walk", "1 session", "5–10 min"]
+          ["1-arm dumbbell row", "4 sets", "10–20 / side"],
+          ["Rear-delt fly", "3 sets", "12–20"],
+          ["Dumbbell curl", "3 sets", "10–20"],
+          ["Hammer curl", "3 sets", "10–20"]
         ]
       },
       {
-        id: "wed",
-        day: "Wed",
-        title: "Full Body B",
-        type: "Strength",
-        category: "strength",
-        kicker: "Wednesday · Strength",
-        description:
-          "A second full-body stimulus with different movement variations.",
+        id: "wed", day: "Wed", title: "Arms", type: "Strength",
+        kicker: "Wednesday · Arms",
+        description: "Biceps and triceps work.",
         exercises: [
-          ["Dumbbell floor press", "4 sets", "8–20 reps"],
-          ["1-arm dumbbell row", "4 sets / side", "10–20 reps"],
-          ["Reverse lunge", "3 sets / leg", "8–15 reps"],
-          ["Dumbbell hip thrust / glute bridge", "3 sets", "12–20 reps"],
-          ["Dumbbell shoulder press", "3 sets", "8–15 reps"],
-          ["Hammer curl", "2–3 sets", "10–20 reps"],
-          ["Overhead triceps extension", "2–3 sets", "10–20 reps"]
+          ["Dumbbell curl", "3 sets", "10–20"],
+          ["Hammer curl", "3 sets", "10–20"],
+          ["Triceps extension", "3 sets", "10–20"],
+          ["Overhead triceps extension", "3 sets", "10–20"]
         ]
       },
       {
-        id: "thu",
-        day: "Thu",
-        title: "Rest",
-        type: "Recovery",
-        category: "rest",
-        kicker: "Thursday · Recovery",
-        description:
-          "No structured training. Walk, stretch lightly and recover.",
+        id: "thu", day: "Thu", title: "Shoulders", type: "Strength",
+        kicker: "Thursday · Shoulders",
+        description: "Shoulder pressing and raises.",
         exercises: [
-          ["Walking", "Optional", "20–40 min"],
-          ["Light mobility", "Optional", "5–10 min"]
+          ["Dumbbell shoulder press", "3 sets", "8–15"],
+          ["Lateral raise", "3 sets", "12–20"],
+          ["Rear-delt fly", "3 sets", "12–20"]
         ]
       },
       {
-        id: "fri",
-        day: "Fri",
-        title: "Full Body C",
-        type: "Strength",
-        category: "strength",
-        kicker: "Friday · Strength",
-        description:
-          "Third weekly strength stimulus. Make the final reps challenging without sacrificing form.",
+        id: "fri", day: "Fri", title: "Run", type: "Cardio",
+        kicker: "Friday · Run",
+        description: "Easy or moderate effort. Finish feeling able to recover for the next day.",
         exercises: [
-          ["Feet-elevated push-up", "4 sets", "8–20 reps"],
-          ["1-arm dumbbell row", "4 sets / side", "10–20 reps"],
-          ["Goblet squat", "3 sets", "12–20 reps"],
-          ["Single-leg Romanian deadlift", "3 sets / leg", "10–15 reps"],
-          ["Rear-delt fly", "3 sets", "12–20 reps"],
-          ["Curl variation", "2–3 sets", "10–20 reps"],
-          ["Triceps variation", "2–3 sets", "10–20 reps"]
+          ["Run", "1 sets", "30–40 min"]
         ]
       },
       {
-        id: "sat",
-        day: "Sat",
-        title: "Run",
-        type: "Cardio",
-        category: "run",
-        kicker: "Saturday · Running",
-        description:
-          "30–40 minutes easy/moderate. Keep the effort controlled so legs recover for next week.",
+        id: "sat", day: "Sat", title: "Legs", type: "Strength",
+        kicker: "Saturday · Legs",
+        description: "Squat, lunge and hinge movements.",
         exercises: [
-          ["Run", "1 session", "30–40 min"],
-          ["Optional faster efforts", "4–6 efforts", "Short bursts only"]
+          ["Goblet squat", "3 sets", "12–20"],
+          ["Bulgarian split squat", "3 sets", "8–15 / leg"],
+          ["Dumbbell Romanian deadlift", "3 sets", "10–20"],
+          ["Reverse lunge", "3 sets", "8–15 / leg"],
+          ["Single-leg Romanian deadlift", "3 sets", "10–15 / leg"],
+          ["Dumbbell hip thrust / glute bridge", "3 sets", "12–20"]
         ]
       },
       {
-        id: "sun",
-        day: "Sun",
-        title: "Rest",
-        type: "Recovery",
-        category: "rest",
-        kicker: "Sunday · Recovery",
-        description:
-          "Full recovery day. Eat well, sleep well and get ready for Monday.",
-        exercises: [
-          ["Recovery", "No workout", "Rest"],
-          ["Walking", "Optional", "20–40 min"]
-        ]
+        id: "sun", day: "Sun", title: "Off", type: "Recovery",
+        kicker: "Sunday · Off",
+        description: "Rest and recover.",
+        exercises: []
       }
     ];
 
@@ -1033,10 +1368,15 @@
       return `${year}-${month}-${day}`;
     }
 
+    function getWeekdayName(dateKey) {
+      const [year, month, day] = dateKey.split("-").map(Number);
+      return new Intl.DateTimeFormat(undefined, { weekday: "long" })
+        .format(new Date(year, month - 1, day));
+    }
+
     function getWeekStartKey(date = new Date()) {
       const monday = new Date(date);
       const daysSinceMonday = (monday.getDay() + 6) % 7;
-
       monday.setHours(0, 0, 0, 0);
       monday.setDate(monday.getDate() - daysSinceMonday);
       return getDateKey(monday);
@@ -1053,10 +1393,11 @@
       weekStart: getWeekStartKey()
     };
 
-    let todos = [];
-    let todosWeekStart = getWeekStartKey();
     let proteinEntries = {};
     let proteinDay = getDateKey();
+    let workoutLog = { drafts: {}, history: [], selectedPlans: {}, customPlans: [], planItems: {} };
+    let activeNoteInput = null;
+    let activeNoteButton = null;
     const setTracker = {
       currentSet: 1,
       remaining: 60,
@@ -1067,11 +1408,9 @@
     function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-
         if (saved) {
           const parsed = JSON.parse(saved);
           const isCurrentWeek = parsed.weekStart === getWeekStartKey();
-
           state = {
             ...state,
             ...parsed,
@@ -1086,54 +1425,21 @@
       }
     }
 
-    function saveState() {
+    function saveState(sync = true) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function loadTodos() {
-      try {
-        const saved = localStorage.getItem(TODO_STORAGE_KEY);
-
-        if (saved) {
-          const parsed = JSON.parse(saved);
-
-          if (Array.isArray(parsed)) {
-            todos = parsed;
-          } else {
-            todos = Array.isArray(parsed.items) ? parsed.items : [];
-            todosWeekStart = parsed.weekStart || getWeekStartKey();
-          }
-
-          if (todosWeekStart !== getWeekStartKey()) {
-            todos = todos.map(todo => ({ ...todo, completed: false }));
-            todosWeekStart = getWeekStartKey();
-          }
-        }
-      } catch (error) {
-        console.warn("Could not load saved to-dos.", error);
-      }
-    }
-
-    function saveTodos() {
-      localStorage.setItem(TODO_STORAGE_KEY, JSON.stringify({
-        weekStart: todosWeekStart,
-        items: todos
-      }));
+      if (sync) queueUiSave();
     }
 
     function loadProteinEntries() {
       try {
         const saved = localStorage.getItem(PROTEIN_STORAGE_KEY);
-
         if (saved) {
           const parsed = JSON.parse(saved);
           const isToday = parsed && parsed.day === getDateKey();
-
           proteinEntries = isToday && parsed.entries && typeof parsed.entries === "object"
             ? { ...proteinEntries, ...parsed.entries }
             : {};
           proteinDay = isToday ? parsed.day : getDateKey();
-
           if (proteinEntries.whey === true) proteinEntries.whey = 1;
         }
       } catch (error) {
@@ -1141,19 +1447,50 @@
       }
     }
 
-    function saveProteinEntries() {
+    function saveProteinEntries(sync = true) {
       localStorage.setItem(PROTEIN_STORAGE_KEY, JSON.stringify({
         day: proteinDay,
         entries: proteinEntries
       }));
+      if (sync) queueProteinSave();
     }
 
-    function saveCurrentPeriods() {
-      state.weekStart = getWeekStartKey();
-      todosWeekStart = getWeekStartKey();
-      saveState();
-      saveTodos();
-      saveProteinEntries();
+    function loadWorkoutLog() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(WORKOUT_LOG_KEY) || "null");
+        if (saved && typeof saved === "object") {
+          workoutLog.drafts = saved.drafts && typeof saved.drafts === "object" ? saved.drafts : {};
+          workoutLog.history = Array.isArray(saved.history) ? saved.history : [];
+          workoutLog.selectedPlans = saved.selectedPlans && typeof saved.selectedPlans === "object"
+            ? saved.selectedPlans : {};
+          workoutLog.customPlans = Array.isArray(saved.customPlans) ? saved.customPlans : [];
+          workoutLog.planItems = saved.planItems && typeof saved.planItems === "object"
+            ? saved.planItems : {};
+        }
+      } catch (error) {
+        console.warn("Could not load workout log.", error);
+      }
+    }
+
+    function saveWorkoutLog() {
+      localStorage.setItem(WORKOUT_LOG_KEY, JSON.stringify(workoutLog));
+    }
+
+    function getWorkoutDraftKey(dayId = state.selectedDay) {
+      return `${getDateKey()}|${dayId}`;
+    }
+
+    function getActiveWorkoutId() {
+      if (state.selectedDay !== getTodayDayId()) return state.selectedDay;
+      const chosen = workoutLog.selectedPlans[getDateKey()];
+      return getDayById(chosen) ? chosen : state.selectedDay;
+    }
+
+    function getPreviousExercise(exerciseName) {
+      const name = exerciseName.toLowerCase();
+      return workoutLog.history
+        .filter(entry => entry.date < getDateKey() && entry.name.toLowerCase() === name)
+        .sort((a, b) => b.date.localeCompare(a.date))[0];
     }
 
     function resetForCurrentPeriods() {
@@ -1168,12 +1505,6 @@
         changed = true;
       }
 
-      if (todosWeekStart !== currentWeek) {
-        todos = todos.map(todo => ({ ...todo, completed: false }));
-        todosWeekStart = currentWeek;
-        changed = true;
-      }
-
       if (proteinDay !== currentDay) {
         proteinEntries = {};
         proteinDay = currentDay;
@@ -1181,30 +1512,15 @@
       }
 
       if (changed) {
-        saveCurrentPeriods();
+        saveState();
+        saveProteinEntries();
       }
-    }
-
-    function schedulePeriodResetCheck() {
-      const now = new Date();
-      const nextMidnight = new Date(now);
-      nextMidnight.setHours(24, 0, 0, 50);
-
-      window.setTimeout(() => {
-        resetForCurrentPeriods();
-        renderWeek();
-        renderWorkout();
-        renderTodos();
-        renderProteinCalculator();
-        schedulePeriodResetCheck();
-      }, Math.max(1000, nextMidnight.getTime() - now.getTime()));
     }
 
     function getProteinTotal() {
       return Object.entries(proteinEntries).reduce((total, [id, quantity]) => {
         const food = PROTEIN_FOODS[id];
-        if (quantity === false) return total;
-        if (!food) return total;
+        if (quantity === false || !food) return total;
         if (food.proteinPerServing) return total + food.proteinPerServing;
         if (food.proteinPerItem) return total + (Number(quantity) || 0) * food.proteinPerItem;
         return total + (Number(quantity) || 0) * food.proteinPer100g / 100;
@@ -1252,7 +1568,6 @@
           } else {
             delete proteinEntries[id];
           }
-
           saveProteinEntries();
           renderProteinCalculator();
         });
@@ -1288,13 +1603,6 @@
         result.className = "protein-entry-result";
         result.textContent = `${Math.round(proteinAmount() * 10) / 10} g`;
 
-        if (food.proteinPerServing) {
-          entry.classList.add("protein-entry-serving");
-          entry.append(enabled, name, result);
-          entries.append(entry);
-          return;
-        }
-
         const quantity = document.createElement("input");
         quantity.type = "number";
         quantity.min = "0";
@@ -1316,62 +1624,6 @@
       });
 
       updateProteinSummary();
-    }
-
-    function renderTodos() {
-      const list = document.getElementById("todoList");
-      list.replaceChildren();
-
-      todos.forEach(todo => {
-        const item = document.createElement("li");
-        item.className = `todo-item${todo.completed ? " completed" : ""}`;
-
-        const label = document.createElement("label");
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = todo.completed;
-        checkbox.addEventListener("change", () => {
-          todo.completed = checkbox.checked;
-          saveTodos();
-          renderTodos();
-        });
-
-        const text = document.createElement("span");
-        text.textContent = todo.text;
-        label.append(checkbox, text);
-
-        const removeButton = document.createElement("button");
-        removeButton.className = "todo-delete";
-        removeButton.type = "button";
-        removeButton.setAttribute("aria-label", `Remove ${todo.text}`);
-        removeButton.textContent = "×";
-        removeButton.addEventListener("click", () => {
-          todos = todos.filter(item => item.id !== todo.id);
-          saveTodos();
-          renderTodos();
-        });
-
-        item.append(label, removeButton);
-        list.append(item);
-      });
-    }
-
-    function setupTodoList() {
-      const form = document.getElementById("todoForm");
-      const input = document.getElementById("todoInput");
-
-      form.addEventListener("submit", event => {
-        event.preventDefault();
-        const text = input.value.trim();
-
-        if (!text) return;
-
-        todos.push({ id: `${Date.now()}-${Math.random()}`, text, completed: false });
-        saveTodos();
-        renderTodos();
-        form.reset();
-        input.focus();
-      });
     }
 
     function renderSetTracker() {
@@ -1418,14 +1670,12 @@
       setTracker.remaining = 60;
       setTracker.timerId = window.setInterval(() => {
         setTracker.remaining -= 1;
-
         if (setTracker.remaining <= 0) {
           window.clearInterval(setTracker.timerId);
           setTracker.timerId = null;
           setTracker.currentSet += 1;
           setTracker.remaining = 60;
         }
-
         renderSetTracker();
       }, 1000);
       renderSetTracker();
@@ -1434,13 +1684,11 @@
     function setupSetTracker() {
       document.getElementById("setTrackerComplete").addEventListener("click", () => {
         if (setTracker.timerId || setTracker.completed) return;
-
         if (setTracker.currentSet === 3) {
           setTracker.completed = true;
           renderSetTracker();
           return;
         }
-
         startSetRest();
       });
 
@@ -1457,16 +1705,29 @@
     }
 
     function getDayById(id) {
-      return schedule.find(day => day.id === id);
+      const plan = schedule.find(day => day.id === id) ||
+        workoutLog.customPlans.find(day => day.id === id);
+      return plan ? {
+        ...plan,
+        exercises: [...plan.exercises, ...(workoutLog.planItems[id] || [])]
+      } : undefined;
+    }
+
+    function escapeHTML(value) {
+      return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      })[character]);
     }
 
     function renderWeek() {
       const grid = document.getElementById("weekGrid");
-
       grid.innerHTML = schedule
         .map(day => {
           const completed = !!state.completedDays[day.id];
           const active = state.selectedDay === day.id;
+          const shownWorkout = day.id === getTodayDayId()
+            ? getDayById(workoutLog.selectedPlans[getDateKey()]) || day
+            : day;
 
           return `
             <div
@@ -1475,23 +1736,17 @@
               role="button"
               tabindex="0"
             >
-              <div class="day-check">
-                ${completed ? "✓" : ""}
-              </div>
-
+              <div class="day-check">${completed ? "✓" : ""}</div>
               <div class="day-name">${day.day}</div>
-              <div class="day-title">${day.title}</div>
-              <div class="day-type">${day.type}</div>
+              <div class="day-title">${escapeHTML(shownWorkout.title)}</div>
+              <div class="day-type">${escapeHTML(shownWorkout.type)}</div>
             </div>
           `;
         })
         .join("");
 
       document.querySelectorAll(".day").forEach(card => {
-        card.addEventListener("click", () => {
-          selectDay(card.dataset.day);
-        });
-
+        card.addEventListener("click", () => selectDay(card.dataset.day));
         card.addEventListener("keydown", event => {
           if (event.key === "Enter" || event.key === " ") {
             event.preventDefault();
@@ -1502,49 +1757,527 @@
     }
 
     function renderWorkout() {
-      const day = getDayById(state.selectedDay);
+      const day = getDayById(getActiveWorkoutId());
+      const isTodayTab = state.selectedDay === getTodayDayId();
+      const title = document.getElementById("workoutTitle");
+      const selector = document.getElementById("workoutTitleSelect");
 
-      document.getElementById("workoutKicker").textContent = day.kicker;
-      document.getElementById("workoutTitle").textContent = day.title;
-      document.getElementById("workoutDescription").textContent =
-        day.description;
+      document.getElementById("workoutKicker").textContent = isTodayTab
+        ? `Today · ${day.type}` : day.kicker;
+      title.hidden = isTodayTab;
+      selector.hidden = !isTodayTab;
+      title.textContent = day.title;
+
+      if (isTodayTab) {
+        selector.replaceChildren();
+        [...schedule, ...workoutLog.customPlans].forEach(plan => {
+          const option = document.createElement("option");
+          option.value = plan.id;
+          option.textContent = plan.title;
+          selector.append(option);
+        });
+        const addOption = document.createElement("option");
+        addOption.value = "add-workout";
+        addOption.textContent = "+ Add workout…";
+        selector.append(addOption);
+        selector.value = day.id;
+      }
+
+      document.getElementById("workoutDescription").textContent = day.description;
 
       const list = document.getElementById("exerciseList");
+      const addButton = document.getElementById("addWorkoutItem");
+      list.replaceChildren();
+      document.getElementById("saveWorkout").disabled = day.exercises.length === 0 || day.id.startsWith("pending-");
+      if (!day.exercises.length) list.textContent = "No workout planned today.";
 
-      list.innerHTML = day.exercises
-        .map((exercise, index) => {
-          const key = `${day.id}-${index}`;
-          const checked = !!state.completedExercises[key];
+      const draftKey = getWorkoutDraftKey(day.id);
+      const savedRows = workoutLog.history.filter(entry =>
+        entry.date === getDateKey() && entry.dayId === day.id
+      );
 
-          return `
-            <label class="exercise ${checked ? "done" : ""}">
-              <input
-                type="checkbox"
-                data-exercise="${key}"
-                ${checked ? "checked" : ""}
-              />
+      day.exercises.forEach((exercise, index) => {
+        const key = `${state.selectedDay}|${day.id}-${exercise[3] ?? index}`;
+        const draft = workoutLog.drafts[draftKey]?.[key] ||
+          savedRows.find(entry => entry.key === key || entry.name === exercise[0]) || {};
+        const previous = getPreviousExercise(exercise[0]);
+        const row = document.createElement("div");
+        row.className = `exercise${state.completedExercises[key] ? " done" : ""}`;
 
-              <div>
-                <div class="exercise-name">${exercise[0]}</div>
-                <div class="exercise-meta">${exercise[1]}</div>
-              </div>
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.dataset.exercise = key;
+        checkbox.checked = !!state.completedExercises[key];
+        checkbox.setAttribute("aria-label", `Completed ${exercise[0]}`);
 
-              <div class="exercise-target">
-                ${exercise[2]}
-              </div>
-            </label>
-          `;
-        })
-        .join("");
+        const heading = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "exercise-name";
+        name.textContent = exercise[0];
+        heading.append(name);
+        let menu = null;
+        if (exercise[4]) {
+          menu = document.createElement("details");
+          menu.className = "exercise-menu";
+          const trigger = document.createElement("summary");
+          trigger.textContent = "⋮";
+          trigger.setAttribute("aria-label", `Options for ${exercise[0]}`);
+          const hide = document.createElement("button");
+          hide.type = "button";
+          hide.textContent = "Hide from workout";
+          hide.addEventListener("click", () => {
+            const source = schedule.find(plan => plan.id === day.id) || workoutLog.customPlans.find(plan => plan.id === day.id);
+            const sourceIndex = source?.exercises.findIndex(item => item[4] === exercise[4]);
+            if (sourceIndex < 0) return;
+            source.exercises.splice(sourceIndex, 1);
+            archivedExercises[day.id] ||= [];
+            archivedExercises[day.id].push({ id: exercise[4], name: exercise[0], targetSets: Number.parseInt(exercise[1], 10), targetReps: exercise[2], order: (exercise[3] ?? sourceIndex) + 1 });
+            renderWorkout();
+            document.getElementById("workoutSaveStatus").textContent = `${exercise[0]} hidden here · syncing to Sheets…`;
+            sendSheetInBackground("archiveExercise", { planId: day.id, exerciseId: exercise[4] }, {
+              onError: error => {
+                const currentSource = schedule.find(plan => plan.id === day.id) || workoutLog.customPlans.find(plan => plan.id === day.id);
+                if (currentSource && !currentSource.exercises.some(item => item[4] === exercise[4])) {
+                  currentSource.exercises.splice(sourceIndex, 0, exercise);
+                }
+                archivedExercises[day.id] = archivedExercises[day.id].filter(item => item.id !== exercise[4]);
+                renderWorkout();
+                document.getElementById("workoutSaveStatus").textContent = `Could not hide ${exercise[0]}: ${error.message}`;
+              }
+            });
+          });
+          menu.append(trigger, hide);
+        }
+
+        if (previous) {
+          const prior = document.createElement("div");
+          prior.className = "exercise-previous";
+          prior.textContent = `Last time (${getWeekdayName(previous.date)}): ${previous.sets || "—"} sets · ${previous.reps || "—"} reps · ${previous.weight || "—"} kg${previous.notes ? ` · ${previous.notes}` : ""}`;
+          heading.append(prior);
+        }
+
+        const details = document.createElement("div");
+        details.className = "exercise-details";
+
+        const persistField = (fieldName, value) => {
+          workoutLog.drafts[draftKey] ||= {};
+          const current = workoutLog.drafts[draftKey][key] || { ...draft };
+          current[fieldName] = value;
+          current.touched = true;
+          workoutLog.drafts[draftKey][key] = current;
+          saveWorkoutLog();
+          document.getElementById("workoutSaveStatus").textContent = "Unsaved changes";
+        };
+
+        const fields = [
+          ["Sets", "sets", "number", draft.sets ?? (Number.parseInt(exercise[1], 10) || "")],
+          ["Reps", "reps", "text", draft.reps ?? exercise[2] ?? ""],
+          ["Weight (kg)", "weight", "text", draft.weight ?? ""]
+        ];
+
+        fields.forEach(([labelText, fieldName, type, value]) => {
+          const input = document.createElement("input");
+          input.type = type;
+          if (fieldName === "sets") {
+            input.min = "0";
+            input.max = "30";
+            input.step = "1";
+          }
+          input.name = fieldName;
+          input.value = value;
+          input.placeholder = labelText;
+          input.setAttribute("aria-label", `${labelText} for ${exercise[0]}`);
+          input.addEventListener("input", () => persistField(fieldName, input.value));
+          details.append(input);
+        });
+
+        const noteInput = document.createElement("input");
+        noteInput.type = "hidden";
+        noteInput.name = "notes";
+        noteInput.value = draft.notes ?? "";
+        noteInput.addEventListener("input", () => persistField("notes", noteInput.value));
+
+        const noteButton = document.createElement("button");
+        noteButton.type = "button";
+        noteButton.className = `exercise-notes-button${noteInput.value ? " has-notes" : ""}`;
+        noteButton.textContent = "✎";
+        noteButton.title = "Edit notes";
+        noteButton.addEventListener("click", () => {
+          activeNoteInput = noteInput;
+          activeNoteButton = noteButton;
+          document.getElementById("notesDialogTitle").textContent = `Notes · ${exercise[0]}`;
+          document.getElementById("notesDialogText").value = noteInput.value;
+          document.getElementById("notesDialog").showModal();
+          document.getElementById("notesDialogText").focus();
+        });
+        details.append(noteInput, noteButton);
+
+        row.append(checkbox, heading, details);
+        if (menu) row.append(menu);
+        list.append(row);
+      });
+
+      const addRow = document.createElement("div");
+      addRow.className = "exercise-add-row";
+      addRow.append(addButton);
+      list.append(addRow);
+
+      document.getElementById("workoutSaveStatus").textContent = savedRows.length
+        ? "Saved today · edit and save again to update"
+        : "";
 
       document.querySelectorAll("[data-exercise]").forEach(input => {
         input.addEventListener("change", event => {
           const key = event.target.dataset.exercise;
           state.completedExercises[key] = event.target.checked;
-
+          autoCompleteDay(state.selectedDay);
           saveState();
+          renderWeek();
           renderWorkout();
+          document.getElementById("workoutSaveStatus").textContent = "Unsaved changes";
         });
+      });
+      renderWeightProgress();
+    }
+
+    function setupWorkoutSave() {
+      document.getElementById("saveWorkout").addEventListener("click", () => {
+        const day = getDayById(getActiveWorkoutId());
+        const date = getDateKey();
+        const draftKey = getWorkoutDraftKey(day.id);
+        const drafts = workoutLog.drafts[draftKey] || {};
+        const priorRows = workoutLog.history.filter(entry =>
+          entry.date === date && entry.dayId === day.id
+        );
+        const status = document.getElementById("workoutSaveStatus");
+
+        let rows;
+        try {
+          rows = day.exercises.flatMap((exercise, index) => {
+            const key = `${state.selectedDay}|${day.id}-${exercise[3] ?? index}`;
+            const draft = drafts[key] || priorRows.find(entry => entry.key === key || entry.name === exercise[0]);
+            if (!state.completedExercises[key] && !draft?.touched && !priorRows.some(entry => entry.key === key)) {
+              return [];
+            }
+            const sets = draft?.sets === "" ? 0 : Number(draft?.sets ?? Number.parseInt(exercise[1], 10));
+            if (!Number.isInteger(sets) || sets < 0 || sets > 30) {
+              throw new Error(`Enter sets from 0 to 30 for ${exercise[0]}.`);
+            }
+            return [{
+              id: key,
+              name: exercise[0],
+              sets,
+              reps: String(draft?.reps ?? exercise[2] ?? "").trim(),
+              weight: String(draft?.weight ?? "").trim(),
+              notes: String(draft?.notes ?? "").trim()
+            }];
+          });
+        } catch (error) {
+          status.textContent = error.message;
+          return;
+        }
+
+        if (!rows.length) {
+          status.textContent = "Check an exercise or enter a result first.";
+          return;
+        }
+
+        const draftSnapshot = JSON.stringify(workoutLog.drafts[draftKey] || {});
+        status.textContent = "Workout saved here · syncing to Sheets…";
+        sendSheetInBackground("saveWorkout", {
+            date,
+            planId: day.id,
+            workout: day.title,
+            muscle: day.kicker.split(" · ").slice(1).join(" · ") || day.title,
+            exercises: rows
+          }, {
+            onSuccess: () => {
+              if (JSON.stringify(workoutLog.drafts[draftKey] || {}) === draftSnapshot) {
+                delete workoutLog.drafts[draftKey];
+                saveWorkoutLog();
+              }
+              status.textContent = "Workout saved in Google Sheets.";
+            },
+            onError: error => { status.textContent = `Workout not saved to Sheets: ${error.message}`; }
+          });
+      });
+    }
+
+    function renderWeightProgress() {
+      const container = document.getElementById("weightProgressList");
+      container.replaceChildren();
+      const day = getDayById(getActiveWorkoutId());
+      const groups = new Map(day.exercises.map(exercise => [exercise[0].toLowerCase(), {
+        name: exercise[0], byDate: new Map()
+      }]));
+
+      workoutLog.history.forEach(entry => {
+        const match = String(entry.weight ?? "").trim().match(/^(\d+(?:\.\d+)?)\s*(?:kg)?$/i);
+        if (!match || !entry.name || !entry.date || entry.dayId !== day.id) return;
+        const key = entry.name.toLowerCase();
+        groups.get(key)?.byDate.set(entry.date, Number(match[1]));
+      });
+
+      const recorded = [...groups.values()].filter(group => group.byDate.size);
+      if (!recorded.length) {
+        container.textContent = day.exercises.length
+          ? "No recorded weights for this workout yet."
+          : "No exercises in this workout yet.";
+        return;
+      }
+
+      recorded.forEach(group => {
+        const points = [...group.byDate].sort((a, b) => a[0].localeCompare(b[0]));
+        const row = document.createElement("div");
+        row.className = "weight-progress-row";
+        const heading = document.createElement("div");
+        heading.className = "weight-progress-heading";
+        const title = document.createElement("strong");
+        title.textContent = group.name;
+        const detail = document.createElement("small");
+        detail.textContent = `${points.length} workout${points.length === 1 ? "" : "s"}`;
+        heading.append(title, detail);
+        const chart = document.createElement("div");
+        chart.className = "weight-progress-chart";
+        chart.style.setProperty("--chart-width", `${68 + (points.length - 1) * 68}px`);
+        chart.append(weightPointGraph(points, group.name));
+        row.append(heading, chart);
+        container.append(row);
+      });
+    }
+
+    function weightPointGraph(points, name) {
+      const ns = "http://www.w3.org/2000/svg";
+      const make = (tag, attributes = {}) => {
+        const element = document.createElementNS(ns, tag);
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+        return element;
+      };
+      const width = 68 + (points.length - 1) * 68;
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", `0 0 ${width} 125`);
+      svg.setAttribute("role", "img");
+      svg.setAttribute("aria-label", `${name}: ${points.map(([date, weight], index) => `workout ${index + 1}, ${weight} kg on ${date}`).join("; ")}`);
+      const weights = points.map(([, weight]) => weight);
+      const low = Math.min(...weights);
+      const span = Math.max(...weights) - low;
+      const coordinates = points.map(([, weight], index) => [
+        34 + index * 68,
+        span ? 80 - (weight - low) * 45 / span : 58
+      ]);
+      svg.append(make("line", { x1: 12, x2: width - 12, y1: 99, y2: 99, stroke: "#deded8" }));
+      if (points.length > 1) {
+        svg.append(make("polyline", {
+          points: coordinates.map(([x, y]) => `${x},${y}`).join(" "),
+          fill: "none", stroke: "#2f6b45", "stroke-width": 2.5
+        }));
+      }
+      coordinates.forEach(([x, y], index) => {
+        const [date, weight] = points[index];
+        const dot = make("circle", { cx: x, cy: y, r: 5, fill: "#2f6b45" });
+        const tooltip = make("title");
+        tooltip.textContent = `Workout ${index + 1} · ${date} · ${weight} kg`;
+        dot.append(tooltip);
+        const weightLabel = make("text", { x, y: y - 10 });
+        weightLabel.textContent = `${weight} kg`;
+        const workoutLabel = make("text", { x, y: 117, class: "workout-label" });
+        workoutLabel.textContent = `#${index + 1}`;
+        svg.append(dot, weightLabel, workoutLabel);
+      });
+      return svg;
+    }
+
+    function setupNotesDialog() {
+      const dialog = document.getElementById("notesDialog");
+      document.getElementById("notesCancel").addEventListener("click", () => dialog.close());
+      document.getElementById("notesSave").addEventListener("click", () => {
+        if (activeNoteInput) {
+          activeNoteInput.value = document.getElementById("notesDialogText").value.trim();
+          activeNoteInput.dispatchEvent(new Event("input", { bubbles: true }));
+          activeNoteButton.classList.toggle("has-notes", !!activeNoteInput.value);
+        }
+        dialog.close();
+      });
+    }
+
+    function setupWorkoutDialog() {
+      const dialog = document.getElementById("workoutDialog");
+      document.getElementById("workoutDialogCancel").addEventListener("click", () => dialog.close());
+      document.getElementById("workoutDialogSave").addEventListener("click", () => {
+        const name = document.getElementById("newWorkoutName").value.trim();
+        const focus = document.getElementById("newWorkoutFocus").value.trim();
+        const names = document.getElementById("newWorkoutExercises").value
+          .split("\n").map(value => value.trim()).filter(Boolean);
+        const targetSets = Number(document.getElementById("newWorkoutSets").value);
+        const targetReps = document.getElementById("newWorkoutReps").value.trim();
+        const error = document.getElementById("workoutDialogError");
+
+        if (!name || !focus || !names.length || names.length > 30 || !Number.isInteger(targetSets) || targetSets < 1 || targetSets > 30) {
+          error.textContent = "Enter a name, focus, 1–30 exercises, and 1–30 sets.";
+          return;
+        }
+
+        const date = getDateKey();
+        const previousChoice = workoutLog.selectedPlans[date];
+        const pendingId = `pending-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+        const pendingPlan = {
+          id: pendingId,
+          day: "Custom",
+          title: name,
+          type: "Custom",
+          kicker: `Custom · ${focus}`,
+          description: "Syncing this workout to Sheets…",
+          exercises: names.map((exercise, index) => [exercise, `${targetSets} sets`, targetReps, index])
+        };
+        workoutLog.customPlans.push(pendingPlan);
+        workoutLog.selectedPlans[date] = pendingId;
+        saveWorkoutLog();
+        state.completedDays[getTodayDayId()] = false;
+        saveState();
+        dialog.close();
+        renderWeek();
+        renderWorkout();
+        sendSheetInBackground("createWorkout", { name, muscle: focus, exercises: names, targetSets, targetReps }, {
+          onSuccess: result => {
+            const savedPlan = result?.plans?.find(plan => plan.id === result.selectedPlanId);
+            if (!savedPlan) throw new Error("Sheets did not confirm the new workout.");
+            pendingPlan.id = savedPlan.id;
+            pendingPlan.description = `${savedPlan.muscle} workout.`;
+            pendingPlan.exercises = savedPlan.exercises.map(item => [item.name, `${item.targetSets} sets`, item.targetReps, item.order - 1, item.id]);
+            if (workoutLog.selectedPlans[date] === pendingId) workoutLog.selectedPlans[date] = savedPlan.id;
+            saveWorkoutLog();
+            renderWeek();
+            renderWorkout();
+          },
+          onError: failure => {
+            workoutLog.customPlans = workoutLog.customPlans.filter(plan => plan !== pendingPlan && plan.id !== pendingId);
+            if (workoutLog.selectedPlans[date] === pendingId) {
+              if (previousChoice) workoutLog.selectedPlans[date] = previousChoice;
+              else delete workoutLog.selectedPlans[date];
+            }
+            saveWorkoutLog();
+            renderWeek();
+            renderWorkout();
+            error.textContent = failure.message;
+            dialog.showModal();
+          }
+        });
+      });
+    }
+
+    function setupWorkoutItemDialog() {
+      const dialog = document.getElementById("workoutItemDialog");
+      const typeSelect = document.getElementById("itemWorkoutType");
+      const archivedSelect = document.getElementById("itemArchivedExercise");
+      const nameInput = document.getElementById("itemExerciseName");
+      const setsInput = document.getElementById("itemTargetSets");
+      const repsInput = document.getElementById("itemTargetReps");
+
+      function updateArchivedOptions() {
+        archivedSelect.replaceChildren();
+        const newOption = document.createElement("option");
+        newOption.value = "";
+        newOption.textContent = "Create a new exercise";
+        archivedSelect.append(newOption);
+        (archivedExercises[typeSelect.value] || []).forEach(exercise => {
+          const option = document.createElement("option");
+          option.value = exercise.id;
+          option.textContent = `Restore ${exercise.name}`;
+          archivedSelect.append(option);
+        });
+        archivedSelect.hidden = archivedSelect.options.length === 1;
+        updateExerciseFields();
+      }
+
+      function updateExerciseFields() {
+        const restoring = !!archivedSelect.value;
+        nameInput.hidden = restoring;
+        setsInput.hidden = restoring;
+        repsInput.hidden = restoring;
+        ["itemExerciseName", "itemTargetSets", "itemTargetReps"].forEach(id => {
+          dialog.querySelector(`label[for="${id}"]`).hidden = restoring;
+        });
+      }
+
+      typeSelect.addEventListener("change", updateArchivedOptions);
+      archivedSelect.addEventListener("change", updateExerciseFields);
+
+      document.getElementById("addWorkoutItem").addEventListener("click", () => {
+        typeSelect.replaceChildren();
+        [...schedule, ...workoutLog.customPlans]
+          .filter(plan => plan.id !== "sun" && !plan.id.startsWith("pending-"))
+          .forEach(plan => {
+            const option = document.createElement("option");
+            option.value = plan.id;
+            option.textContent = plan.title;
+            typeSelect.append(option);
+          });
+        if (getActiveWorkoutId() !== "sun") typeSelect.value = getActiveWorkoutId();
+        updateArchivedOptions();
+        document.getElementById("workoutItemError").textContent = "";
+        dialog.showModal();
+        (archivedSelect.hidden ? nameInput : archivedSelect).focus();
+      });
+
+      document.getElementById("workoutItemCancel").addEventListener("click", () => dialog.close());
+      document.getElementById("workoutItemSave").addEventListener("click", () => {
+        const planId = typeSelect.value;
+        const plan = getDayById(planId);
+        const existingId = archivedSelect.value;
+        const name = nameInput.value.trim();
+        const sets = Number(setsInput.value);
+        const reps = repsInput.value.trim();
+        const error = document.getElementById("workoutItemError");
+
+        if (!plan || (!existingId && (!name || !Number.isInteger(sets) || sets < 1 || sets > 30))) {
+          error.textContent = "Choose a workout, name the exercise, and enter 1–30 sets.";
+          return;
+        }
+
+        const source = schedule.find(item => item.id === planId) || workoutLog.customPlans.find(item => item.id === planId);
+        const archived = existingId ? (archivedExercises[planId] || []).find(item => item.id === existingId) : null;
+        if (existingId && !archived) {
+          error.textContent = "That exercise is no longer available to restore.";
+          return;
+        }
+        const nextOrder = Math.max(-1,
+          ...source.exercises.map(item => item[3] ?? -1),
+          ...(archivedExercises[planId] || []).map(item => item.order - 1)
+        ) + 1;
+        const added = archived
+          ? [archived.name, `${archived.targetSets} sets`, archived.targetReps, archived.order - 1, archived.id]
+          : [name, `${sets} sets`, reps, nextOrder];
+        source.exercises.push(added);
+        source.exercises.sort((a, b) => (a[3] ?? 0) - (b[3] ?? 0));
+        if (archived) archivedExercises[planId] = archivedExercises[planId].filter(item => item.id !== existingId);
+        dialog.close();
+        renderWorkout();
+        document.getElementById("workoutSaveStatus").textContent = `${existingId ? "Restoring" : "Adding"} exercise to ${plan.title}…`;
+        sendSheetInBackground("addExerciseToPlan", {
+            planId, existingId, name, targetSets: sets, targetReps: reps
+          }, {
+            onSuccess: result => {
+              const saved = result?.plans?.find(item => item.id === planId)?.exercises.find(item =>
+                existingId ? item.id === existingId : item.name.toLowerCase() === name.toLowerCase()
+              );
+              if (!saved) throw new Error("Sheets did not confirm the exercise.");
+              added[3] = saved.order - 1;
+              added[4] = saved.id;
+              document.getElementById("workoutSaveStatus").textContent = `${existingId ? "Restored" : "Added"} to ${plan.title}.`;
+              nameInput.value = "";
+              repsInput.value = "";
+            },
+            onError: failure => {
+              source.exercises = source.exercises.filter(item => item !== added);
+              if (archived) {
+                archivedExercises[planId] ||= [];
+                archivedExercises[planId].push(archived);
+              }
+              renderWorkout();
+              error.textContent = failure.message;
+              dialog.showModal();
+            }
+          });
       });
     }
 
@@ -1556,14 +2289,9 @@
     }
 
     function autoCompleteDay(dayId) {
-      const day = getDayById(dayId);
-
-      const keys = day.exercises.map((_, index) => `${day.id}-${index}`);
-
-      const completedCount = keys.filter(
-        key => state.completedExercises[key]
-      ).length;
-
+      const day = getDayById(dayId === getTodayDayId() ? getActiveWorkoutId() : dayId);
+      const keys = day.exercises.map((exercise, index) => `${dayId}|${day.id}-${exercise[3] ?? index}`);
+      const completedCount = keys.filter(key => state.completedExercises[key]).length;
       if (day.exercises.length && completedCount === day.exercises.length) {
         state.completedDays[dayId] = true;
       }
@@ -1572,44 +2300,69 @@
     function setupDayCompletion() {
       document.getElementById("weekGrid").addEventListener("dblclick", event => {
         const day = event.target.closest(".day");
-
         if (!day) return;
-
         const id = day.dataset.day;
         state.completedDays[id] = !state.completedDays[id];
-
         saveState();
         renderWeek();
       });
     }
 
     loadState();
-    loadTodos();
     loadProteinEntries();
+    loadWorkoutLog();
     resetForCurrentPeriods();
-    schedulePeriodResetCheck();
-
-    /*
-      When all exercises for a strength/run day are checked,
-      that day is automatically marked complete.
-    */
-    document.addEventListener("change", event => {
-      if (!event.target.matches("[data-exercise]")) return;
-
-      const [dayId] = event.target.dataset.exercise.split("-");
-      autoCompleteDay(dayId);
-
-      saveState();
-      renderWeek();
-    });
 
     setupDayCompletion();
-    setupTodoList();
     setupSetTracker();
+    setupWorkoutSave();
+    setupNotesDialog();
+    setupWorkoutDialog();
+    setupWorkoutItemDialog();
+
+    document.getElementById("workoutTitleSelect").addEventListener("change", event => {
+      if (event.target.value === "add-workout") {
+        event.target.value = getActiveWorkoutId();
+        document.getElementById("workoutDialogError").textContent = "";
+        document.getElementById("workoutDialog").showModal();
+        document.getElementById("newWorkoutName").focus();
+        return;
+      }
+      const selected = event.target.value;
+      const date = getDateKey();
+      const previous = workoutLog.selectedPlans[date];
+      workoutLog.selectedPlans[date] = selected;
+      saveWorkoutLog();
+      state.completedDays[getTodayDayId()] = false;
+      saveState();
+      renderWeek();
+      renderWorkout();
+      sendSheetInBackground("saveDailyChoice", selected, {
+        onError: error => {
+          if (workoutLog.selectedPlans[date] !== selected) return;
+          if (previous) workoutLog.selectedPlans[date] = previous;
+          else delete workoutLog.selectedPlans[date];
+          saveWorkoutLog();
+          renderWeek();
+          renderWorkout();
+          document.getElementById("workoutSaveStatus").textContent = `Workout choice not saved: ${error.message}`;
+        }
+      });
+    });
+
     renderWeek();
     renderWorkout();
-    renderTodos();
     renderProteinCalculator();
+    connectSheet();
+    document.getElementById("sheetRetry").addEventListener("click", () => {
+      if (sheetReady) {
+        document.getElementById("sheetRetry").hidden = true;
+        if (uiDirty) queueUiSave();
+        if (proteinDirty) queueProteinSave();
+      } else {
+        connectSheet();
+      }
+    });
   </script>
 </body>
 </html>
