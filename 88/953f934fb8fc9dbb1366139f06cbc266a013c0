@@ -1,0 +1,19 @@
+now/training/index.html
+  s_3e350d8203b480::t_38d707dd4a4673 1053,1170,1211,1250-1253,1790-1795,2154-2155,2351-2352
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "88953f934fb8fc9dbb1366139f06cbc266a013c0",
+  "prompts": {},
+  "sessions": {
+    "s_3e350d8203b480": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26873-687c-73d0-a65e-390d33e811e6",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "Shreeram K <shreeram.k@jiostar.com>"
+    }
+  }
+}
