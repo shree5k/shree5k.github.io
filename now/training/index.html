@@ -1050,6 +1050,7 @@
     let archivedExercises = {};
     let sheetMutationQueue = Promise.resolve();
     let pendingSheetMutations = 0;
+    let supportsDatedChoices = false;
 
     function sendSheetInBackground(action, payload, { onSuccess, onError } = {}) {
       pendingSheetMutations++;
@@ -1166,6 +1167,7 @@
             weekStart: state.weekStart,
             completedDays: state.completedDays,
             completedExercises: state.completedExercises,
+            selectedPlans: workoutLog.selectedPlans,
           });
           if (!uiDirty) setSheetStatus("Changes saved in Google Sheets");
         } catch (error) {
@@ -1206,6 +1208,7 @@
     function applySheetData(data) {
       if (!data || !Array.isArray(data.plans)) return;
       const firstLoad = !sheetReady;
+      supportsDatedChoices = !!(data.selectedPlans && typeof data.selectedPlans === "object");
       const byId = new Map(data.plans.map(plan => [plan.id, plan]));
       archivedExercises = Object.fromEntries(data.plans.map(plan => [plan.id, plan.archivedExercises || []]));
 
@@ -1244,12 +1247,10 @@
         touched: true
       }));
 
-      if (data.selectedPlans && typeof data.selectedPlans === "object") {
-        workoutLog.selectedPlans = { ...data.selectedPlans };
-      } else if (data.selectedPlanId) {
-        workoutLog.selectedPlans[getDateKey()] = data.selectedPlanId;
-      } else {
-        delete workoutLog.selectedPlans[getDateKey()];
+      if (!uiDirty && !uiSavePending) {
+        const choices = { ...(data.uiState?.selectedPlans || {}), ...(data.selectedPlans || {}) };
+        if (!supportsDatedChoices && data.selectedPlanId) choices[getDateKey()] = data.selectedPlanId;
+        workoutLog.selectedPlans = choices;
       }
 
       if (firstLoad) {
@@ -1786,10 +1787,12 @@
         option.textContent = plan.title;
         selector.append(option);
       });
-      const addOption = document.createElement("option");
-      addOption.value = "add-workout";
-      addOption.textContent = "+ Add workout…";
-      selector.append(addOption);
+      if (isTodayTab || supportsDatedChoices) {
+        const addOption = document.createElement("option");
+        addOption.value = "add-workout";
+        addOption.textContent = "+ Add workout…";
+        selector.append(addOption);
+      }
       selector.value = day.id;
 
       document.getElementById("workoutDescription").textContent = day.description;
@@ -2148,7 +2151,8 @@
         renderWorkout();
         sendSheetInBackground("createWorkout", { date, name, muscle: focus, exercises: names, targetSets, targetReps }, {
           onSuccess: result => {
-            const savedPlan = result?.plans?.find(plan => plan.id === result.selectedPlans?.[date]);
+            const savedPlanId = result?.selectedPlans?.[date] || (date === getDateKey() ? result?.selectedPlanId : null);
+            const savedPlan = result?.plans?.find(plan => plan.id === savedPlanId);
             if (!savedPlan) throw new Error("Sheets did not confirm the new workout.");
             pendingPlan.id = savedPlan.id;
             pendingPlan.description = `${savedPlan.muscle} workout.`;
@@ -2344,7 +2348,8 @@
       saveState();
       renderWeek();
       renderWorkout();
-      sendSheetInBackground("saveDailyChoice", { date, planId: selected }, {
+      if (date !== getDateKey() && !supportsDatedChoices) return;
+      sendSheetInBackground("saveDailyChoice", date === getDateKey() ? selected : { date, planId: selected }, {
         onError: error => {
           if (workoutLog.selectedPlans[date] !== selected) return;
           if (previous) workoutLog.selectedPlans[date] = previous;
