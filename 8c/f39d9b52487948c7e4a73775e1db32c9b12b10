@@ -1,0 +1,26 @@
+now/training/apps-script/Code.gs
+  s_3e350d8203b480::t_4b3f6045370eb9 145-151,159,167,170,173,178-179,204,210-211,425-432
+  s_3e350d8203b480::t_8791d56e4b49c4 433-434
+now/training/index.html
+  s_3e350d8203b480::t_b877db8b87997c 1955,2129,2144,2149,2151,2301,2339,2343,2347
+  s_3e350d8203b480::t_4251f2b2476d5a 912,1391-1401,1493,1497,1504
+  s_3e350d8203b480::t_f29b42904e8c22 2304
+  s_3e350d8203b480::t_f03045ddceba5e 1247-1249
+  s_3e350d8203b480::t_79f5c735ad08ce 1740,1772,1777-1779,1782-1793,1801,1805,1935
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "8cf39d9b52487948c7e4a73775e1db32c9b12b10",
+  "prompts": {},
+  "sessions": {
+    "s_3e350d8203b480": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a26873-687c-73d0-a65e-390d33e811e6",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "Shreeram K <shreeram.k@jiostar.com>"
+    }
+  }
+}
