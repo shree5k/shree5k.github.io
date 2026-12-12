@@ -909,7 +909,7 @@
           <div class="workout-header">
             <div class="workout-kicker" id="workoutKicker"></div>
             <div class="workout-title" id="workoutTitle"></div>
-            <select class="workout-title-select" id="workoutTitleSelect" aria-label="Choose today's workout" hidden></select>
+            <select class="workout-title-select" id="workoutTitleSelect" aria-label="Choose workout for selected day"></select>
             <p class="workout-description" id="workoutDescription"></p>
           </div>
 
@@ -1244,7 +1244,9 @@
         touched: true
       }));
 
-      if (data.selectedPlanId) {
+      if (data.selectedPlans && typeof data.selectedPlans === "object") {
+        workoutLog.selectedPlans = { ...data.selectedPlans };
+      } else if (data.selectedPlanId) {
         workoutLog.selectedPlans[getDateKey()] = data.selectedPlanId;
       } else {
         delete workoutLog.selectedPlans[getDateKey()];
@@ -1386,6 +1388,17 @@
       return DAY_IDS[new Date().getDay()];
     }
 
+    function getDateKeyForDay(dayId) {
+      const [year, month, day] = state.weekStart.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      date.setDate(date.getDate() + schedule.findIndex(item => item.id === dayId));
+      return getDateKey(date);
+    }
+
+    function getSelectedDateKey() {
+      return getDateKeyForDay(state.selectedDay);
+    }
+
     let state = {
       selectedDay: getTodayDayId(),
       completedDays: {},
@@ -1477,19 +1490,18 @@
     }
 
     function getWorkoutDraftKey(dayId = state.selectedDay) {
-      return `${getDateKey()}|${dayId}`;
+      return `${getSelectedDateKey()}|${dayId}`;
     }
 
     function getActiveWorkoutId() {
-      if (state.selectedDay !== getTodayDayId()) return state.selectedDay;
-      const chosen = workoutLog.selectedPlans[getDateKey()];
+      const chosen = workoutLog.selectedPlans[getSelectedDateKey()];
       return getDayById(chosen) ? chosen : state.selectedDay;
     }
 
     function getPreviousExercise(exerciseName) {
       const name = exerciseName.toLowerCase();
       return workoutLog.history
-        .filter(entry => entry.date < getDateKey() && entry.name.toLowerCase() === name)
+        .filter(entry => entry.date < getSelectedDateKey() && entry.name.toLowerCase() === name)
         .sort((a, b) => b.date.localeCompare(a.date))[0];
     }
 
@@ -1725,9 +1737,7 @@
         .map(day => {
           const completed = !!state.completedDays[day.id];
           const active = state.selectedDay === day.id;
-          const shownWorkout = day.id === getTodayDayId()
-            ? getDayById(workoutLog.selectedPlans[getDateKey()]) || day
-            : day;
+          const shownWorkout = getDayById(workoutLog.selectedPlans[getDateKeyForDay(day.id)]) || day;
 
           return `
             <div
@@ -1759,29 +1769,28 @@
     function renderWorkout() {
       const day = getDayById(getActiveWorkoutId());
       const isTodayTab = state.selectedDay === getTodayDayId();
+      const date = getSelectedDateKey();
       const title = document.getElementById("workoutTitle");
       const selector = document.getElementById("workoutTitleSelect");
 
       document.getElementById("workoutKicker").textContent = isTodayTab
-        ? `Today · ${day.type}` : day.kicker;
-      title.hidden = isTodayTab;
-      selector.hidden = !isTodayTab;
+        ? `Today · ${day.type}` : `${getWeekdayName(date)} · ${day.type}`;
+      title.hidden = true;
+      selector.hidden = false;
       title.textContent = day.title;
 
-      if (isTodayTab) {
-        selector.replaceChildren();
-        [...schedule, ...workoutLog.customPlans].forEach(plan => {
-          const option = document.createElement("option");
-          option.value = plan.id;
-          option.textContent = plan.title;
-          selector.append(option);
-        });
-        const addOption = document.createElement("option");
-        addOption.value = "add-workout";
-        addOption.textContent = "+ Add workout…";
-        selector.append(addOption);
-        selector.value = day.id;
-      }
+      selector.replaceChildren();
+      [...schedule, ...workoutLog.customPlans].forEach(plan => {
+        const option = document.createElement("option");
+        option.value = plan.id;
+        option.textContent = plan.title;
+        selector.append(option);
+      });
+      const addOption = document.createElement("option");
+      addOption.value = "add-workout";
+      addOption.textContent = "+ Add workout…";
+      selector.append(addOption);
+      selector.value = day.id;
 
       document.getElementById("workoutDescription").textContent = day.description;
 
@@ -1789,11 +1798,11 @@
       const addButton = document.getElementById("addWorkoutItem");
       list.replaceChildren();
       document.getElementById("saveWorkout").disabled = day.exercises.length === 0 || day.id.startsWith("pending-");
-      if (!day.exercises.length) list.textContent = "No workout planned today.";
+      if (!day.exercises.length) list.textContent = "No workout planned for this day.";
 
       const draftKey = getWorkoutDraftKey(day.id);
       const savedRows = workoutLog.history.filter(entry =>
-        entry.date === getDateKey() && entry.dayId === day.id
+        entry.date === date && entry.dayId === day.id
       );
 
       day.exercises.forEach((exercise, index) => {
@@ -1923,7 +1932,7 @@
       list.append(addRow);
 
       document.getElementById("workoutSaveStatus").textContent = savedRows.length
-        ? "Saved today · edit and save again to update"
+        ? "Saved for this day · edit and save again to update"
         : "";
 
       document.querySelectorAll("[data-exercise]").forEach(input => {
@@ -1943,7 +1952,7 @@
     function setupWorkoutSave() {
       document.getElementById("saveWorkout").addEventListener("click", () => {
         const day = getDayById(getActiveWorkoutId());
-        const date = getDateKey();
+        const date = getSelectedDateKey();
         const draftKey = getWorkoutDraftKey(day.id);
         const drafts = workoutLog.drafts[draftKey] || {};
         const priorRows = workoutLog.history.filter(entry =>
@@ -2117,7 +2126,7 @@
           return;
         }
 
-        const date = getDateKey();
+        const date = getSelectedDateKey();
         const previousChoice = workoutLog.selectedPlans[date];
         const pendingId = `pending-${Date.now()}-${Math.random().toString(36).slice(2)}`;
         const pendingPlan = {
@@ -2132,14 +2141,14 @@
         workoutLog.customPlans.push(pendingPlan);
         workoutLog.selectedPlans[date] = pendingId;
         saveWorkoutLog();
-        state.completedDays[getTodayDayId()] = false;
+        state.completedDays[state.selectedDay] = false;
         saveState();
         dialog.close();
         renderWeek();
         renderWorkout();
-        sendSheetInBackground("createWorkout", { name, muscle: focus, exercises: names, targetSets, targetReps }, {
+        sendSheetInBackground("createWorkout", { date, name, muscle: focus, exercises: names, targetSets, targetReps }, {
           onSuccess: result => {
-            const savedPlan = result?.plans?.find(plan => plan.id === result.selectedPlanId);
+            const savedPlan = result?.plans?.find(plan => plan.id === result.selectedPlans?.[date]);
             if (!savedPlan) throw new Error("Sheets did not confirm the new workout.");
             pendingPlan.id = savedPlan.id;
             pendingPlan.description = `${savedPlan.muscle} workout.`;
@@ -2289,12 +2298,10 @@
     }
 
     function autoCompleteDay(dayId) {
-      const day = getDayById(dayId === getTodayDayId() ? getActiveWorkoutId() : dayId);
+      const day = getDayById(dayId === state.selectedDay ? getActiveWorkoutId() : dayId);
       const keys = day.exercises.map((exercise, index) => `${dayId}|${day.id}-${exercise[3] ?? index}`);
       const completedCount = keys.filter(key => state.completedExercises[key]).length;
-      if (day.exercises.length && completedCount === day.exercises.length) {
-        state.completedDays[dayId] = true;
-      }
+      state.completedDays[dayId] = day.exercises.length > 0 && completedCount === day.exercises.length;
     }
 
     function setupDayCompletion() {
@@ -2329,15 +2336,15 @@
         return;
       }
       const selected = event.target.value;
-      const date = getDateKey();
+      const date = getSelectedDateKey();
       const previous = workoutLog.selectedPlans[date];
       workoutLog.selectedPlans[date] = selected;
       saveWorkoutLog();
-      state.completedDays[getTodayDayId()] = false;
+      state.completedDays[state.selectedDay] = false;
       saveState();
       renderWeek();
       renderWorkout();
-      sendSheetInBackground("saveDailyChoice", selected, {
+      sendSheetInBackground("saveDailyChoice", { date, planId: selected }, {
         onError: error => {
           if (workoutLog.selectedPlans[date] !== selected) return;
           if (previous) workoutLog.selectedPlans[date] = previous;

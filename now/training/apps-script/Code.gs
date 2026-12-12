@@ -142,8 +142,13 @@ function getAppData() {
 
   const history = dataRows_(sheets.history).map(row => historyObject_(row, tz));
   const proteinRow = dataRows_(sheets.protein).find(row => dateStr_(row[0], tz) === today);
-  const choiceRow = dataRows_(sheets.dailyChoices).find(row => dateStr_(row[0], tz) === today);
-  const selectedPlanId = choiceRow && plansById[String(choiceRow[1])] ? String(choiceRow[1]) : '';
+  const selectedPlans = {};
+  dataRows_(sheets.dailyChoices).forEach(row => {
+    const date = dateStr_(row[0], tz);
+    const planId = String(row[1]);
+    if (plansById[planId]) selectedPlans[date] = planId;
+  });
+  const selectedPlanId = selectedPlans[today] || '';
   const uiRow = dataRows_(sheets.appState).find(row => String(row[0]) === 'ui');
 
   return {
@@ -151,6 +156,7 @@ function getAppData() {
     sheetUrl: book.getUrl(),
     plans,
     selectedPlanId,
+    selectedPlans,
     allHistory: history,
     protein: proteinRow ? Number(proteinRow[1]) || 0 : 0,
     proteinEntries: proteinRow ? rowJson_(proteinRow[3], {}) : {},
@@ -158,19 +164,19 @@ function getAppData() {
   };
 }
 
-function saveDailyChoice(planId) {
+function saveDailyChoice(input) {
   const sheets = ensureSheets_();
   const tz = sheets.workouts.getParent().getSpreadsheetTimeZone();
-  const id = clean_(planId, 60);
+  const id = clean_(input && typeof input === 'object' ? input.planId : input, 60);
   const available = dataRows_(sheets.workouts).some(row => String(row[0]) === id);
   if (!available) throw new Error('Choose a workout from the list.');
-  const today = today_(tz);
+  const date = input && typeof input === 'object' ? dateInput_(input.date, tz) : today_(tz);
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const existing = dataRows_(sheets.dailyChoices).filter(row => dateStr_(row[0], tz) !== today);
-    replaceRows_(sheets.dailyChoices, DAILY_CHOICE_HEADERS, existing.concat([[today, id, new Date().toISOString()]]));
+    const existing = dataRows_(sheets.dailyChoices).filter(row => dateStr_(row[0], tz) !== date);
+    replaceRows_(sheets.dailyChoices, DAILY_CHOICE_HEADERS, existing.concat([[date, id, new Date().toISOString()]]));
   } finally {
     lock.releaseLock();
   }
@@ -195,14 +201,14 @@ function createWorkout(input) {
   const rows = names.map((exercise, index) => [
     id, 'Custom', name, muscle, `${id}-${index + 1}`, exercise, targetSets, targetReps, index + 1, true
   ]);
-  const today = today_(tz);
+  const date = dateInput_(input.date, tz);
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     sheets.workouts.getRange(sheets.workouts.getLastRow() + 1, 1, rows.length, WORKOUT_HEADERS.length).setValues(rows);
-    const choices = dataRows_(sheets.dailyChoices).filter(row => dateStr_(row[0], tz) !== today);
-    replaceRows_(sheets.dailyChoices, DAILY_CHOICE_HEADERS, choices.concat([[today, id, new Date().toISOString()]]));
+    const choices = dataRows_(sheets.dailyChoices).filter(row => dateStr_(row[0], tz) !== date);
+    replaceRows_(sheets.dailyChoices, DAILY_CHOICE_HEADERS, choices.concat([[date, id, new Date().toISOString()]]));
   } finally {
     lock.releaseLock();
   }
@@ -414,6 +420,16 @@ function historyObject_(row, tz) {
 
 function today_(tz) {
   return Utilities.formatDate(new Date(), tz || getBook_().getSpreadsheetTimeZone(), 'yyyy-MM-dd');
+}
+
+function dateInput_(value, tz) {
+  if (value == null) return today_(tz);
+  const date = String(value);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      new Date(`${date}T00:00:00Z`).toISOString().slice(0, 10) !== date) {
+    throw new Error('Choose a valid date.');
+  }
+  return date;
 }
 
 function rowJson_(value, fallback) {
