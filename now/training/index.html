@@ -41,6 +41,52 @@
       line-height: 1.5;
     }
 
+    body:not(.app-ready) .app {
+      visibility: hidden;
+    }
+
+    .startup-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-content: center;
+      gap: 16px;
+      background: var(--surface);
+      text-align: center;
+      transition: opacity .2s ease, visibility .2s ease;
+    }
+
+    .startup-mark {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto;
+      border: 3px solid var(--border);
+      border-top-color: var(--success);
+      border-radius: 50%;
+      animation: startup-spin .8s linear infinite;
+    }
+
+    .startup-screen span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    body.app-ready .startup-screen {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    @keyframes startup-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .startup-mark { animation: none; }
+      .startup-screen { transition: none; }
+    }
+
     button,
     input {
       font: inherit;
@@ -238,7 +284,7 @@
     }
 
     .workout-description {
-      margin: 8px 0 0;
+      margin: 3px 0 0;
       color: var(--muted);
       font-size: 14px;
     }
@@ -248,42 +294,70 @@
       flex-direction: column;
     }
 
+    .exercise-columns {
+      display: grid;
+      grid-template-columns: minmax(110px, 1fr) 64px 78px 104px 40px 30px;
+      gap: 8px;
+      padding: 10px 16px 6px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: .03em;
+    }
+
+    .exercise-columns span:nth-child(1) { grid-column: 2; }
+    .exercise-columns span:nth-child(2) { grid-column: 3; }
+    .exercise-columns span:nth-child(3) { grid-column: 4; }
+
     .exercise {
       display: grid;
-      grid-template-columns: 24px minmax(160px, 1fr) minmax(260px, 330px) 30px;
-      align-items: center;
-      gap: 12px;
-      padding: 14px 20px;
+      grid-template-columns: minmax(110px, 1fr) 64px 78px 104px 40px 30px;
+      align-items: end;
+      gap: 6px 8px;
+      padding: 9px 16px;
       border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
     }
 
     .exercise:last-child {
       border-bottom: 0;
     }
 
-    .exercise input {
-      width: 20px;
-      height: 20px;
-      margin: 0;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
     .exercise-name {
+      display: block;
+      width: 100%;
+      min-height: 28px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
       font-size: 15px;
       font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .exercise-name:focus-visible {
+      outline: 2px solid var(--success);
+      outline-offset: 3px;
     }
 
     .exercise-menu {
       position: relative;
       z-index: 2;
+      grid-column: 6;
+      grid-row: 1;
+      align-self: end;
     }
 
     .exercise-menu summary {
       display: grid;
       place-items: center;
       width: 30px;
-      height: 30px;
+      height: 40px;
       border-radius: 7px;
       color: var(--muted);
       font-size: 21px;
@@ -303,7 +377,7 @@
 
     .exercise-menu button {
       position: absolute;
-      top: 32px;
+      top: 40px;
       right: 0;
       width: max-content;
       padding: 9px 12px;
@@ -318,22 +392,39 @@
     }
 
     .exercise.done .exercise-name {
+      color: var(--success);
       text-decoration: line-through;
-      color: var(--muted);
     }
 
     .exercise-details {
-      display: grid;
-      grid-template-columns: 64px 80px minmax(80px, 1fr) 38px;
-      gap: 6px;
-      width: 100%;
-      align-items: center;
+      display: contents;
+    }
+
+    .exercise-details .exercise-field-label:nth-child(1) { grid-column: 2; grid-row: 1; }
+    .exercise-details .exercise-field-label:nth-child(2) { grid-column: 3; grid-row: 1; }
+    .exercise-details .exercise-field-label:nth-child(3) { grid-column: 4; grid-row: 1; }
+
+    .exercise-field-label {
+      display: block;
+      min-width: 0;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .exercise-details input {
       width: 100%;
       min-width: 0;
-      height: auto;
+      height: 40px;
       margin: 0;
       padding: 8px;
       border: 1px solid var(--border);
@@ -341,6 +432,8 @@
       color: var(--text);
       background: var(--surface);
       font: inherit;
+      font-size: 18px;
+      font-weight: 700;
       cursor: text;
     }
 
@@ -349,8 +442,11 @@
     }
 
     .exercise-notes-button {
-      height: 38px;
-      width: 38px;
+      grid-column: 5;
+      grid-row: 1;
+      height: 40px;
+      width: 40px;
+      padding: 0;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--surface);
@@ -361,7 +457,16 @@
 
     .exercise-notes-button.has-notes {
       color: var(--success);
-      border-color: var(--success);
+    }
+
+    .exercise-note-preview {
+      margin: 1px 0 0;
+      padding: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     .notes-dialog {
@@ -416,12 +521,6 @@
     .notes-dialog-actions .notes-cancel {
       background: var(--surface);
       color: var(--text);
-    }
-
-    .exercise-previous {
-      color: var(--muted);
-      font-size: 12px;
-      margin-top: 3px;
     }
 
     .workout-save {
@@ -791,6 +890,7 @@
       padding: 22px;
       background: var(--surface);
       border-radius: var(--radius);
+      box-shadow: var(--shadow);
     }
 
     .progress-section h2 {
@@ -798,15 +898,19 @@
       font-size: 22px;
     }
 
-    .progress-section p {
-      margin: 0 0 16px;
-      color: var(--muted);
-      font-size: 13px;
+    #weightProgressList {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 12px;
+      margin-top: 18px;
     }
 
     .weight-progress-row {
-      padding: 10px 0 12px;
-      border-top: 1px solid var(--border);
+      min-width: 0;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: var(--surface);
     }
 
     .weight-progress-heading {
@@ -814,32 +918,57 @@
       align-items: baseline;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 2px;
+      margin-bottom: 12px;
     }
 
     .weight-progress-heading strong {
       font-size: 15px;
     }
 
-    .weight-progress-chart {
-      overflow-x: auto;
+    .weight-progress-change {
+      flex: none;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: right;
     }
 
-    .weight-progress-chart svg {
-      display: block;
-      width: var(--chart-width);
-      height: 125px;
+    .weight-progress-change.positive {
+      color: var(--success);
+      font-weight: 700;
     }
 
-    .weight-progress-chart text {
-      font-family: inherit;
-      font-size: 11px;
-      fill: var(--text);
-      text-anchor: middle;
+    .weight-progress-entries {
+      display: grid;
     }
 
-    .weight-progress-chart .workout-label {
-      fill: var(--muted);
+    .weight-progress-entry {
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .weight-progress-entry-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .weight-progress-entry time {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .weight-progress-entry-weight {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .weight-progress-entry p {
+      margin: 7px 0 0;
+      color: var(--text);
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
     }
 
     @media (max-width: 980px) {
@@ -858,12 +987,77 @@
         padding-top: 12px;
       }
 
-      .exercise-list {
-        overflow-x: auto;
+      .workout-header {
+        padding: 18px 16px;
+      }
+
+      .workout-title-select {
+        font-size: 24px;
       }
 
       .exercise {
-        min-width: 570px;
+        grid-template-columns: 64px 76px minmax(0, 1fr) 32px;
+        gap: 6px 8px;
+        padding: 8px 14px;
+      }
+
+      .exercise-columns {
+        grid-template-columns: 64px 76px minmax(0, 1fr) 32px;
+        gap: 8px;
+        padding: 10px 14px 4px;
+      }
+
+      .exercise-columns span:nth-child(1) { grid-column: 1; }
+      .exercise-columns span:nth-child(2) { grid-column: 2; }
+      .exercise-columns span:nth-child(3) { grid-column: 3; }
+
+      .exercise > div:first-child {
+        grid-column: 1 / 4;
+        grid-row: 1;
+      }
+
+      .exercise-name {
+        min-height: 28px;
+        font-size: 14px;
+      }
+
+      .exercise-details .exercise-field-label:nth-child(1) { grid-column: 1; grid-row: 2; }
+      .exercise-details .exercise-field-label:nth-child(2) { grid-column: 2; grid-row: 2; }
+      .exercise-details .exercise-field-label:nth-child(3) { grid-column: 3; grid-row: 2; }
+
+      .exercise-menu {
+        grid-column: 4;
+        grid-row: 1;
+      }
+
+      .exercise-notes-button {
+        grid-column: 4;
+        grid-row: 2;
+      }
+
+      .exercise-details input {
+        height: 44px;
+        font-size: 18px;
+        padding: 5px;
+      }
+
+      .exercise-notes-button {
+        width: 32px;
+        height: 44px;
+      }
+
+      .exercise-menu summary {
+        width: 32px;
+        height: 32px;
+      }
+
+      .workout-save {
+        padding: 12px 14px 16px;
+      }
+
+      .workout-save button {
+        width: 100%;
+        min-height: 44px;
       }
 
       .principles {
@@ -891,6 +1085,10 @@
 </head>
 
 <body>
+  <div class="startup-screen" id="startupScreen" role="status" aria-live="polite">
+    <div class="startup-mark" aria-hidden="true"></div>
+    <span>Loading training…</span>
+  </div>
   <main class="app">
 
     <div class="app-links">
@@ -948,6 +1146,11 @@
       </div>
     </section>
 
+    <section class="progress-section" aria-labelledby="weightProgressTitle">
+      <h2 id="weightProgressTitle">Weight progress</h2>
+      <div id="weightProgressList"></div>
+    </section>
+
     <section class="protein-calculator" aria-labelledby="proteinCalculatorTitle">
       <div class="protein-calculator-header">
         <div>
@@ -967,12 +1170,6 @@
 
       <div class="protein-entries" id="proteinEntries"></div>
       <div class="protein-note">Estimates: whey 25 g per scoop; yogurt 3.5 g, chicken 31 g and paneer 18 g per 100 g; eggs 6.3 g each.</div>
-    </section>
-
-    <section class="progress-section" aria-labelledby="weightProgressTitle">
-      <h2 id="weightProgressTitle">Weight progress</h2>
-      <p>Weights recorded for the exercises in the workout shown above, in kg.</p>
-      <div id="weightProgressList"></div>
     </section>
 
     <div class="footer">
@@ -1051,6 +1248,32 @@
     let sheetMutationQueue = Promise.resolve();
     let pendingSheetMutations = 0;
     let supportsDatedChoices = false;
+    const SHEET_CACHE_KEY = "trainingSheetSnapshotV1";
+
+    function finishStartup() {
+      document.body.classList.add("app-ready");
+      document.getElementById("startupScreen").setAttribute("aria-hidden", "true");
+    }
+
+    function loadSheetCache() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(SHEET_CACHE_KEY) || "null");
+        return cached?.day === getDateKey() && Array.isArray(cached.data?.plans)
+          ? cached.data : null;
+      } catch (error) {
+        console.warn("Could not load cached Sheets data.", error);
+        return null;
+      }
+    }
+
+    function saveSheetCache(data) {
+      if (!Array.isArray(data?.plans)) return;
+      try {
+        localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify({ day: getDateKey(), data }));
+      } catch (error) {
+        console.warn("Could not cache Sheets data.", error);
+      }
+    }
 
     function sendSheetInBackground(action, payload, { onSuccess, onError } = {}) {
       pendingSheetMutations++;
@@ -1061,8 +1284,14 @@
           pendingSheetMutations--;
           onSuccess?.(result);
           if (pendingSheetMutations === 0) {
-            if (result?.plans) applySheetData(result);
-            else if (action === "saveDailyChoice") connectSheet();
+            if (result?.plans) {
+              applySheetData(result);
+              saveSheetCache(result);
+            } else if (action === "saveDailyChoice") {
+              connectSheet();
+            } else {
+              localStorage.removeItem(SHEET_CACHE_KEY);
+            }
             setSheetStatus("Saved in Google Sheets");
           }
         } catch (error) {
@@ -1080,7 +1309,9 @@
 
     function showSheetError(error) {
       setSheetStatus(`Sheet error: ${error.message}. Changes are kept on this device.`);
-      document.getElementById("sheetRetry").hidden = false;
+      const retryButton = document.getElementById("sheetRetry");
+      retryButton.textContent = "Retry";
+      retryButton.hidden = false;
     }
 
     // CORS-proof API caller using JSONP (works on file://, localhost, and GitHub Pages)
@@ -1141,7 +1372,10 @@
       setSheetStatus("Loading from Google Sheets…");
       try {
         const remote = await callSheet("getAppData");
-        if (!pendingSheetMutations) applySheetData(remote);
+        if (!pendingSheetMutations) {
+          applySheetData(remote, { refresh: true });
+          saveSheetCache(remote);
+        }
         sheetReady = true;
         setSheetStatus("Connected to Google Sheets");
         if (uiDirty) queueUiSave();
@@ -1150,6 +1384,7 @@
         showSheetError(error);
       } finally {
         connectingSheet = false;
+        finishStartup();
       }
     }
 
@@ -1205,7 +1440,7 @@
       }, 700);
     }
 
-    function applySheetData(data) {
+    function applySheetData(data, { fromCache = false, refresh = false } = {}) {
       if (!data || !Array.isArray(data.plans)) return;
       const firstLoad = !sheetReady;
       supportsDatedChoices = !!(data.selectedPlans && typeof data.selectedPlans === "object");
@@ -1247,13 +1482,13 @@
         touched: true
       }));
 
-      if (!uiDirty && !uiSavePending) {
+      if (!fromCache && !uiDirty && !uiSavePending) {
         const choices = { ...(data.uiState?.selectedPlans || {}), ...(data.selectedPlans || {}) };
         if (!supportsDatedChoices && data.selectedPlanId) choices[getDateKey()] = data.selectedPlanId;
         workoutLog.selectedPlans = choices;
       }
 
-      if (firstLoad) {
+      if ((firstLoad || refresh) && !fromCache) {
         proteinDay = getDateKey();
         if (!proteinDirty && data.proteinEntries && typeof data.proteinEntries === "object" && Object.keys(data.proteinEntries).length) {
           proteinEntries = data.proteinEntries;
@@ -1412,6 +1647,7 @@
     let workoutLog = { drafts: {}, history: [], selectedPlans: {}, customPlans: [], planItems: {} };
     let activeNoteInput = null;
     let activeNoteButton = null;
+    let activeNotePreview = null;
     const setTracker = {
       currentSet: 1,
       remaining: 60,
@@ -1502,8 +1738,17 @@
     function getPreviousExercise(exerciseName) {
       const name = exerciseName.toLowerCase();
       return workoutLog.history
-        .filter(entry => entry.date < getSelectedDateKey() && entry.name.toLowerCase() === name)
+        .filter(entry => entry.date < getSelectedDateKey() &&
+          entry.name.toLowerCase() === name && String(entry.weight ?? "").trim())
         .sort((a, b) => b.date.localeCompare(a.date))[0];
+    }
+
+    function getPreviousNote(exerciseName) {
+      const name = exerciseName.toLowerCase();
+      return workoutLog.history
+        .filter(entry => entry.date < getSelectedDateKey() &&
+          entry.name.toLowerCase() === name && String(entry.notes ?? "").trim())
+        .sort((a, b) => b.date.localeCompare(a.date))[0]?.notes;
     }
 
     function resetForCurrentPeriods() {
@@ -1802,6 +2047,17 @@
       list.replaceChildren();
       document.getElementById("saveWorkout").disabled = day.exercises.length === 0 || day.id.startsWith("pending-");
       if (!day.exercises.length) list.textContent = "No workout planned for this day.";
+      else {
+        const columns = document.createElement("div");
+        columns.className = "exercise-columns";
+        columns.setAttribute("aria-hidden", "true");
+        ["Sets", "Reps", "Weight (kg)"].forEach(text => {
+          const label = document.createElement("span");
+          label.textContent = text;
+          columns.append(label);
+        });
+        list.append(columns);
+      }
 
       const draftKey = getWorkoutDraftKey(day.id);
       const savedRows = workoutLog.history.filter(entry =>
@@ -1810,22 +2066,31 @@
 
       day.exercises.forEach((exercise, index) => {
         const key = `${state.selectedDay}|${day.id}-${exercise[3] ?? index}`;
-        const draft = workoutLog.drafts[draftKey]?.[key] ||
-          savedRows.find(entry => entry.key === key || entry.name === exercise[0]) || {};
+        const savedEntry = savedRows.find(entry => entry.key === key || entry.name === exercise[0]);
+        const draftEntry = workoutLog.drafts[draftKey]?.[key];
+        const draft = { ...savedEntry, ...draftEntry };
         const previous = getPreviousExercise(exercise[0]);
+        const previousNote = !draft.notes && !Object.hasOwn(draftEntry || {}, "notes")
+          ? getPreviousNote(exercise[0]) : "";
         const row = document.createElement("div");
         row.className = `exercise${state.completedExercises[key] ? " done" : ""}`;
 
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.dataset.exercise = key;
-        checkbox.checked = !!state.completedExercises[key];
-        checkbox.setAttribute("aria-label", `Completed ${exercise[0]}`);
-
         const heading = document.createElement("div");
-        const name = document.createElement("div");
+        const name = document.createElement("button");
+        name.type = "button";
         name.className = "exercise-name";
         name.textContent = exercise[0];
+        name.title = exercise[0];
+        name.setAttribute("aria-pressed", String(!!state.completedExercises[key]));
+        name.setAttribute("aria-label", `Toggle completion for ${exercise[0]}`);
+        name.addEventListener("click", () => {
+          state.completedExercises[key] = !state.completedExercises[key];
+          autoCompleteDay(state.selectedDay);
+          saveState();
+          renderWeek();
+          renderWorkout();
+          document.getElementById("workoutSaveStatus").textContent = "Unsaved changes";
+        });
         heading.append(name);
         let menu = null;
         if (exercise[4]) {
@@ -1861,13 +2126,6 @@
           menu.append(trigger, hide);
         }
 
-        if (previous) {
-          const prior = document.createElement("div");
-          prior.className = "exercise-previous";
-          prior.textContent = `Last time (${getWeekdayName(previous.date)}): ${previous.sets || "—"} sets · ${previous.reps || "—"} reps · ${previous.weight || "—"} kg${previous.notes ? ` · ${previous.notes}` : ""}`;
-          heading.append(prior);
-        }
-
         const details = document.createElement("div");
         details.className = "exercise-details";
 
@@ -1884,10 +2142,16 @@
         const fields = [
           ["Sets", "sets", "number", draft.sets ?? (Number.parseInt(exercise[1], 10) || "")],
           ["Reps", "reps", "text", draft.reps ?? exercise[2] ?? ""],
-          ["Weight (kg)", "weight", "text", draft.weight ?? ""]
+          ["Weight (kg)", "weight", "text", draft.weight ?? previous?.weight ?? ""]
         ];
 
         fields.forEach(([labelText, fieldName, type, value]) => {
+          const label = document.createElement("label");
+          label.className = "exercise-field-label";
+          const labelTextNode = document.createElement("span");
+          labelTextNode.className = "visually-hidden";
+          labelTextNode.textContent = `${labelText} for ${exercise[0]}`;
+          label.append(labelTextNode);
           const input = document.createElement("input");
           input.type = type;
           if (fieldName === "sets") {
@@ -1897,10 +2161,9 @@
           }
           input.name = fieldName;
           input.value = value;
-          input.placeholder = labelText;
-          input.setAttribute("aria-label", `${labelText} for ${exercise[0]}`);
           input.addEventListener("input", () => persistField(fieldName, input.value));
-          details.append(input);
+          label.append(input);
+          details.append(label);
         });
 
         const noteInput = document.createElement("input");
@@ -1911,20 +2174,30 @@
 
         const noteButton = document.createElement("button");
         noteButton.type = "button";
-        noteButton.className = `exercise-notes-button${noteInput.value ? " has-notes" : ""}`;
+        noteButton.className = `exercise-notes-button${noteInput.value || previousNote ? " has-notes" : ""}`;
+        noteButton.dataset.exerciseName = exercise[0];
         noteButton.textContent = "✎";
-        noteButton.title = "Edit notes";
+        noteButton.title = noteInput.value || previousNote ? "Edit notes" : "Add notes";
+        noteButton.setAttribute("aria-label", `${noteInput.value || previousNote ? "Edit" : "Add"} notes for ${exercise[0]}`);
         noteButton.addEventListener("click", () => {
           activeNoteInput = noteInput;
           activeNoteButton = noteButton;
+          activeNotePreview = notePreview;
           document.getElementById("notesDialogTitle").textContent = `Notes · ${exercise[0]}`;
-          document.getElementById("notesDialogText").value = noteInput.value;
+          document.getElementById("notesDialogText").value = noteInput.dataset.edited
+            ? noteInput.value : noteInput.value || previousNote || "";
           document.getElementById("notesDialog").showModal();
           document.getElementById("notesDialogText").focus();
         });
-        details.append(noteInput, noteButton);
+        details.append(noteInput);
 
-        row.append(checkbox, heading, details);
+        const notePreview = document.createElement("p");
+        notePreview.className = "exercise-note-preview";
+        notePreview.textContent = noteInput.value || previousNote || "";
+        notePreview.hidden = !notePreview.textContent;
+        heading.append(notePreview);
+
+        row.append(heading, details, noteButton);
         if (menu) row.append(menu);
         list.append(row);
       });
@@ -1938,17 +2211,6 @@
         ? "Saved for this day · edit and save again to update"
         : "";
 
-      document.querySelectorAll("[data-exercise]").forEach(input => {
-        input.addEventListener("change", event => {
-          const key = event.target.dataset.exercise;
-          state.completedExercises[key] = event.target.checked;
-          autoCompleteDay(state.selectedDay);
-          saveState();
-          renderWeek();
-          renderWorkout();
-          document.getElementById("workoutSaveStatus").textContent = "Unsaved changes";
-        });
-      });
       renderWeightProgress();
     }
 
@@ -1967,8 +2229,9 @@
         try {
           rows = day.exercises.flatMap((exercise, index) => {
             const key = `${state.selectedDay}|${day.id}-${exercise[3] ?? index}`;
-            const draft = drafts[key] || priorRows.find(entry => entry.key === key || entry.name === exercise[0]);
-            if (!state.completedExercises[key] && !draft?.touched && !priorRows.some(entry => entry.key === key)) {
+            const savedEntry = priorRows.find(entry => entry.key === key || entry.name === exercise[0]);
+            const draft = { ...savedEntry, ...drafts[key] };
+            if (!state.completedExercises[key] && !draft.touched && !savedEntry) {
               return [];
             }
             const sets = draft?.sets === "" ? 0 : Number(draft?.sets ?? Number.parseInt(exercise[1], 10));
@@ -1980,7 +2243,7 @@
               name: exercise[0],
               sets,
               reps: String(draft?.reps ?? exercise[2] ?? "").trim(),
-              weight: String(draft?.weight ?? "").trim(),
+              weight: String(draft?.weight ?? getPreviousExercise(exercise[0])?.weight ?? "").trim(),
               notes: String(draft?.notes ?? "").trim()
             }];
           });
@@ -2025,15 +2288,19 @@
 
       workoutLog.history.forEach(entry => {
         const match = String(entry.weight ?? "").trim().match(/^(\d+(?:\.\d+)?)\s*(?:kg)?$/i);
-        if (!match || !entry.name || !entry.date || entry.dayId !== day.id) return;
+        const notes = String(entry.notes ?? "").trim();
+        if ((!match && !notes) || !entry.name || !entry.date || entry.dayId !== day.id) return;
         const key = entry.name.toLowerCase();
-        groups.get(key)?.byDate.set(entry.date, Number(match[1]));
+        groups.get(key)?.byDate.set(entry.date, {
+          weight: match ? Number(match[1]) : null,
+          notes
+        });
       });
 
       const recorded = [...groups.values()].filter(group => group.byDate.size);
       if (!recorded.length) {
         container.textContent = day.exercises.length
-          ? "No recorded weights for this workout yet."
+          ? "No recorded weights or notes for this workout yet."
           : "No exercises in this workout yet.";
         return;
       }
@@ -2046,57 +2313,48 @@
         heading.className = "weight-progress-heading";
         const title = document.createElement("strong");
         title.textContent = group.name;
-        const detail = document.createElement("small");
-        detail.textContent = `${points.length} workout${points.length === 1 ? "" : "s"}`;
-        heading.append(title, detail);
-        const chart = document.createElement("div");
-        chart.className = "weight-progress-chart";
-        chart.style.setProperty("--chart-width", `${68 + (points.length - 1) * 68}px`);
-        chart.append(weightPointGraph(points, group.name));
-        row.append(heading, chart);
+        const change = document.createElement("span");
+        change.className = "weight-progress-change";
+        const weightedPoints = points.filter(([, point]) => point.weight !== null);
+        if (weightedPoints.length > 1) {
+          const difference = Number((weightedPoints.at(-1)[1].weight - weightedPoints[0][1].weight).toFixed(2));
+          change.textContent = `${difference > 0 ? "+" : ""}${difference} kg since first`;
+          if (difference > 0) change.classList.add("positive");
+        } else {
+          change.textContent = weightedPoints.length ? "First weight" : "Notes only";
+        }
+        heading.append(title, change);
+        const entries = document.createElement("div");
+        entries.className = "weight-progress-entries";
+        [...points].reverse().forEach(([date, point]) => {
+          const entry = document.createElement("div");
+          entry.className = "weight-progress-entry";
+          const top = document.createElement("div");
+          top.className = "weight-progress-entry-top";
+          const dateLabel = document.createElement("time");
+          dateLabel.dateTime = date;
+          const [year, month, day] = date.split("-").map(Number);
+          dateLabel.textContent = new Intl.DateTimeFormat(undefined, {
+            day: "numeric", month: "short", year: "numeric"
+          }).format(new Date(year, month - 1, day));
+          top.append(dateLabel);
+          if (point.weight !== null) {
+            const weightLabel = document.createElement("span");
+            weightLabel.className = "weight-progress-entry-weight";
+            weightLabel.textContent = `${point.weight} kg`;
+            top.append(weightLabel);
+          }
+          entry.append(top);
+          if (point.notes) {
+            const notes = document.createElement("p");
+            notes.textContent = point.notes;
+            entry.append(notes);
+          }
+          entries.append(entry);
+        });
+        row.append(heading, entries);
         container.append(row);
       });
-    }
-
-    function weightPointGraph(points, name) {
-      const ns = "http://www.w3.org/2000/svg";
-      const make = (tag, attributes = {}) => {
-        const element = document.createElementNS(ns, tag);
-        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
-        return element;
-      };
-      const width = 68 + (points.length - 1) * 68;
-      const svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", `0 0 ${width} 125`);
-      svg.setAttribute("role", "img");
-      svg.setAttribute("aria-label", `${name}: ${points.map(([date, weight], index) => `workout ${index + 1}, ${weight} kg on ${date}`).join("; ")}`);
-      const weights = points.map(([, weight]) => weight);
-      const low = Math.min(...weights);
-      const span = Math.max(...weights) - low;
-      const coordinates = points.map(([, weight], index) => [
-        34 + index * 68,
-        span ? 80 - (weight - low) * 45 / span : 58
-      ]);
-      svg.append(make("line", { x1: 12, x2: width - 12, y1: 99, y2: 99, stroke: "#deded8" }));
-      if (points.length > 1) {
-        svg.append(make("polyline", {
-          points: coordinates.map(([x, y]) => `${x},${y}`).join(" "),
-          fill: "none", stroke: "#2f6b45", "stroke-width": 2.5
-        }));
-      }
-      coordinates.forEach(([x, y], index) => {
-        const [date, weight] = points[index];
-        const dot = make("circle", { cx: x, cy: y, r: 5, fill: "#2f6b45" });
-        const tooltip = make("title");
-        tooltip.textContent = `Workout ${index + 1} · ${date} · ${weight} kg`;
-        dot.append(tooltip);
-        const weightLabel = make("text", { x, y: y - 10 });
-        weightLabel.textContent = `${weight} kg`;
-        const workoutLabel = make("text", { x, y: 117, class: "workout-label" });
-        workoutLabel.textContent = `#${index + 1}`;
-        svg.append(dot, weightLabel, workoutLabel);
-      });
-      return svg;
     }
 
     function setupNotesDialog() {
@@ -2105,8 +2363,13 @@
       document.getElementById("notesSave").addEventListener("click", () => {
         if (activeNoteInput) {
           activeNoteInput.value = document.getElementById("notesDialogText").value.trim();
+          activeNoteInput.dataset.edited = "true";
           activeNoteInput.dispatchEvent(new Event("input", { bubbles: true }));
           activeNoteButton.classList.toggle("has-notes", !!activeNoteInput.value);
+          activeNoteButton.title = activeNoteInput.value ? "Edit notes" : "Add notes";
+          activeNoteButton.setAttribute("aria-label", `${activeNoteInput.value ? "Edit" : "Add"} notes for ${activeNoteButton.dataset.exerciseName}`);
+          activeNotePreview.textContent = activeNoteInput.value;
+          activeNotePreview.hidden = !activeNoteInput.value;
         }
         dialog.close();
       });
@@ -2365,16 +2628,19 @@
     renderWeek();
     renderWorkout();
     renderProteinCalculator();
-    connectSheet();
-    document.getElementById("sheetRetry").addEventListener("click", () => {
-      if (sheetReady) {
-        document.getElementById("sheetRetry").hidden = true;
-        if (uiDirty) queueUiSave();
-        if (proteinDirty) queueProteinSave();
-      } else {
-        connectSheet();
-      }
-    });
+    const cachedSheetData = loadSheetCache();
+    if (cachedSheetData) {
+      applySheetData(cachedSheetData, { fromCache: true });
+      sheetReady = true;
+      setSheetStatus("Loaded from today's cache");
+      const refreshButton = document.getElementById("sheetRetry");
+      refreshButton.textContent = "Refresh";
+      refreshButton.hidden = false;
+      finishStartup();
+    } else {
+      connectSheet();
+    }
+    document.getElementById("sheetRetry").addEventListener("click", connectSheet);
   </script>
 </body>
 </html>
