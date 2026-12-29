@@ -7,14 +7,15 @@
 
   <style>
     :root {
-      --bg: #f5f5f2;
-      --surface: #ffffff;
-      --surface-2: #f0f0ec;
-      --text: #171717;
-      --muted: #737373;
-      --border: #deded8;
-      --accent: #171717;
-      --success: #2f6b45;
+      --bg: #e9f2e9;
+      --surface: #fbfcf8;
+      --surface-2: #edf4ed;
+      --text: #17392b;
+      --muted: #526b5d;
+      --border: #c8d9ca;
+      --accent: #0b5839;
+      --success: #0c6843;
+      --number-font: "Times New Roman", Times, serif;
       --shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
       --radius: 18px;
     }
@@ -29,14 +30,8 @@
 
     body {
       margin: 0;
-      font-family:
-        Inter,
-        ui-sans-serif,
-        -apple-system,
-        BlinkMacSystemFont,
-        "Segoe UI",
-        sans-serif;
-      background: #c9bda7;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #117A4E;
       color: var(--text);
       line-height: 1.5;
     }
@@ -88,7 +83,9 @@
     }
 
     button,
-    input {
+    input,
+    select,
+    textarea {
       font: inherit;
     }
 
@@ -105,11 +102,11 @@
       gap: 12px;
       margin: 0 0 12px;
       font-size: 13px;
-      color: var(--muted);
+      color: #f3f8ef;
     }
 
     .app-links a {
-      color: var(--text);
+      color: #f3f8ef;
       font-size: 13px;
       font-weight: 600;
       text-underline-offset: 3px;
@@ -162,7 +159,7 @@
     }
 
     .day.completed {
-      background: #e9f3eb;
+      background: #dbeedc;
     }
 
     .day.completed.active {
@@ -247,8 +244,24 @@
     }
 
     .workout-header {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
       padding: 24px;
-      border-bottom: 1px solid var(--border);
+    }
+
+    .workout-header::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 24px;
+      right: 24px;
+      height: 12px;
+      background: url("pixel-separator.svg") repeat-x center;
+      background-size: 86px 12px;
+      image-rendering: pixelated;
+      pointer-events: none;
     }
 
     .workout-kicker {
@@ -266,11 +279,15 @@
 
     .workout-title-select {
       display: block;
+      appearance: none;
       max-width: 100%;
       margin: 6px 0 0;
-      padding: 0 30px 0 0;
+      padding: 0 24px 0 0;
       border: 0;
       background: transparent;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%2317392b' stroke-width='1.5'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 4px center;
       color: var(--text);
       font: inherit;
       font-size: 28px;
@@ -283,12 +300,6 @@
       display: none;
     }
 
-    .workout-description {
-      margin: 3px 0 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
     .exercise-list {
       display: flex;
       flex-direction: column;
@@ -298,7 +309,7 @@
       display: grid;
       grid-template-columns: minmax(110px, 1fr) 64px 78px 104px 40px 30px;
       gap: 8px;
-      padding: 10px 16px 6px;
+      padding: 18px 24px 6px;
       color: var(--muted);
       font-size: 11px;
       letter-spacing: .03em;
@@ -309,17 +320,25 @@
     .exercise-columns span:nth-child(3) { grid-column: 4; }
 
     .exercise {
+      position: relative;
       display: grid;
       grid-template-columns: minmax(110px, 1fr) 64px 78px 104px 40px 30px;
       align-items: end;
       gap: 6px 8px;
-      padding: 9px 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 8px;
+      padding: 9px 24px;
+      margin-bottom: 12px;
     }
 
-    .exercise:last-child {
-      border-bottom: 0;
+    .exercise + .exercise::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      left: 24px;
+      right: 24px;
+      height: 1px;
+      background: var(--border);
+      opacity: 0.45;
+      pointer-events: none;
     }
 
     .exercise-name {
@@ -432,6 +451,7 @@
       color: var(--text);
       background: var(--surface);
       font: inherit;
+      font-family: var(--number-font);
       font-size: 18px;
       font-weight: 700;
       cursor: text;
@@ -538,7 +558,7 @@
     }
 
     .exercise-add-row {
-      padding: 8px 20px;
+      padding: 8px 24px;
     }
 
     .exercise-add-row button {
@@ -611,6 +631,7 @@
     }
 
     .set-progress-circle {
+      font-family: var(--number-font);
       position: relative;
       z-index: 1;
       display: grid;
@@ -638,6 +659,7 @@
     }
 
     .set-tracker-timer {
+      font-family: var(--number-font);
       font-size: 32px;
       font-weight: 700;
       letter-spacing: -0.04em;
@@ -680,7 +702,7 @@
       display: grid;
       place-items: center;
       padding: 16px;
-      background: rgba(245, 245, 242, 0.78);
+      background: rgba(12, 54, 35, 0.72);
       backdrop-filter: blur(6px);
     }
 
@@ -691,13 +713,12 @@
     .timer-modal-card {
       width: min(620px, 100%);
       padding: clamp(40px, 8vw, 76px) clamp(28px, 8vw, 72px);
-      border: 2px solid #171717;
-      border-top: 8px solid #171717;
+      border: 2px solid var(--accent);
+      border-top: 8px solid var(--accent);
       border-radius: 24px;
-      background: #ffffff;
-      box-shadow: 0 24px 80px rgba(23, 23, 23, 0.16);
-      color: #171717;
-      font-family: Arial, Helvetica, sans-serif;
+      background: var(--surface);
+      box-shadow: 0 24px 80px rgba(12, 54, 35, 0.25);
+      color: var(--text);
       text-align: center;
     }
 
@@ -711,7 +732,7 @@
 
     .timer-modal-status {
       margin-top: 10px;
-      color: #737373;
+      color: var(--muted);
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.08em;
@@ -719,6 +740,7 @@
     }
 
     .timer-modal-time {
+      font-family: var(--number-font);
       margin: 28px 0 8px;
       font-size: clamp(88px, 18vw, 160px);
       font-weight: 900;
@@ -758,6 +780,7 @@
     }
 
     .protein-total-value {
+      font-family: var(--number-font);
       font-size: 28px;
       font-weight: 700;
       letter-spacing: -0.04em;
@@ -813,6 +836,7 @@
     }
 
     .protein-entry input {
+      font-family: var(--number-font);
       width: 100%;
       padding: 7px 8px;
       border: 1px solid var(--border);
@@ -881,7 +905,7 @@
 
     .footer {
       margin-top: 36px;
-      color: var(--muted);
+      color: #f3f8ef;
       font-size: 12px;
     }
 
@@ -959,6 +983,7 @@
     }
 
     .weight-progress-entry-weight {
+      font-family: var(--number-font);
       font-weight: 700;
       white-space: nowrap;
     }
@@ -988,7 +1013,12 @@
       }
 
       .workout-header {
-        padding: 18px 16px;
+        padding: 18px;
+      }
+
+      .workout-header::after {
+        left: 18px;
+        right: 18px;
       }
 
       .workout-title-select {
@@ -997,14 +1027,19 @@
 
       .exercise {
         grid-template-columns: 64px 76px minmax(0, 1fr) 32px;
-        gap: 6px 8px;
-        padding: 8px 14px;
+        gap: 4px 8px;
+        padding: 6px 18px;
+      }
+
+      .exercise + .exercise::before {
+        left: 18px;
+        right: 18px;
       }
 
       .exercise-columns {
         grid-template-columns: 64px 76px minmax(0, 1fr) 32px;
         gap: 8px;
-        padding: 10px 14px 4px;
+        padding: 18px 18px 4px;
       }
 
       .exercise-columns span:nth-child(1) { grid-column: 1; }
@@ -1036,14 +1071,14 @@
       }
 
       .exercise-details input {
-        height: 44px;
+        height: 36px;
         font-size: 18px;
-        padding: 5px;
+        padding: 4px 6px;
       }
 
       .exercise-notes-button {
         width: 32px;
-        height: 44px;
+        height: 36px;
       }
 
       .exercise-menu summary {
@@ -1052,7 +1087,12 @@
       }
 
       .workout-save {
-        padding: 12px 14px 16px;
+        padding: 12px 18px 16px;
+      }
+
+      .exercise-add-row {
+        padding-right: 18px;
+        padding-left: 18px;
       }
 
       .workout-save button {
@@ -1108,7 +1148,6 @@
             <div class="workout-kicker" id="workoutKicker"></div>
             <div class="workout-title" id="workoutTitle"></div>
             <select class="workout-title-select" id="workoutTitleSelect" aria-label="Choose workout for selected day"></select>
-            <p class="workout-description" id="workoutDescription"></p>
           </div>
 
           <div class="exercise-list" id="exerciseList">
@@ -2039,8 +2078,6 @@
         selector.append(addOption);
       }
       selector.value = day.id;
-
-      document.getElementById("workoutDescription").textContent = day.description;
 
       const list = document.getElementById("exerciseList");
       const addButton = document.getElementById("addWorkoutItem");
