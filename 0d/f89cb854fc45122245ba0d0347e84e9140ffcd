@@ -1,0 +1,37 @@
+now/training/index.html
+  s_3c2253e32533bc::t_2ea348cf22c41b 323,332-334,341
+  s_3c2253e32533bc::t_fc91cf0d776323 288,908
+  s_3c2253e32533bc::t_a3207f4878177a 329
+  s_3c2253e32533bc::t_4fb01f8c519d83 1030,1074,1076,1081
+  s_3c2253e32533bc::t_415777c8a5ad8a 634
+  s_3c2253e32533bc::t_6da003f6633fcd 248-250,282,285,289-290
+  s_3c2253e32533bc::t_cf61aa64c54229 86-88
+  s_3c2253e32533bc::t_d000544501dc2d 247,252-257,261,263-264,335,338-339,1017-1019
+  s_3c2253e32533bc::t_4eebafbf0bdd8f 1091-1093
+  s_3c2253e32533bc::t_6e161125d7dcc7 18,33,454,662,743,783,839,986
+  s_3c2253e32533bc::t_48078f7c80077d 1032-1034
+  s_3c2253e32533bc::t_42bbd9a6477552 34
+  s_3c2253e32533bc::t_4c819ccabe6f51 340
+  s_3c2253e32533bc::t_5d1fb709dc8cb6 10-17,105,109,162,705,716-717,719-721,735
+  s_3c2253e32533bc::t_0915843d56c952 260,262
+  s_3c2253e32533bc::t_bf040a94a5173b 258-259,312,328,336-337,561,1016,1020-1021,1031,1035-1036,1042,1090,1094-1095
+now/training/pixel-separator.svg
+  s_3c2253e32533bc::t_c75bd2aeb32088 1,3-9
+  s_3c2253e32533bc::t_2e8c1990ebe1a3 2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "0df89cb854fc45122245ba0d0347e84e9140ffcd",
+  "prompts": {},
+  "sessions": {
+    "s_3c2253e32533bc": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bd86-61cd-75a2-9874-97a31a183a36",
+        "model": "gpt-6-sol"
+      },
+      "human_author": "Shreeram K <shreeram.k@jiostar.com>"
+    }
+  }
+}
