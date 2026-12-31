@@ -54,6 +54,7 @@ function doGet(e) {
       createWorkout,
       addExerciseToPlan,
       archiveExercise,
+      reorderExercises,
       saveWorkout,
       saveProtein,
       saveUiState
@@ -82,6 +83,7 @@ function doPost(e) {
       createWorkout,
       addExerciseToPlan,
       archiveExercise,
+      reorderExercises,
       saveWorkout,
       saveProtein,
       saveUiState,
@@ -230,7 +232,8 @@ function addExerciseToPlan(input) {
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    const rows = dataRows_(sheets.workouts).filter(row => String(row[0]) === planId);
+    const allRows = dataRows_(sheets.workouts);
+    const rows = allRows.filter(row => String(row[0]) === planId);
     const plan = rows[0];
     if (!plan) throw new Error('Workout type not found.');
     if (existingId) {
@@ -240,13 +243,23 @@ function addExerciseToPlan(input) {
       if (active !== false && String(active).toLowerCase() !== 'false') throw new Error('Exercise is already in this workout.');
       sheets.workouts.getRange(rowNumber, 10).setValue(true);
     } else {
-      if (rows.some(row => String(row[5]).toLowerCase() === name.toLowerCase())) {
+      const matches = allRows
+        .map((row, index) => ({ row, index }))
+        .filter(item => String(item.row[0]) === planId && String(item.row[5]).trim().toLowerCase() === name.toLowerCase());
+      const isActive = row => row[9] !== false && String(row[9]).toLowerCase() !== 'false';
+      if (matches.some(item => isActive(item.row))) {
         throw new Error('That exercise is already in this workout.');
       }
-      const order = Math.max(0, ...rows.map(row => Number(row[8]) || 0)) + 1;
-      const exerciseId = 'exercise-' + Utilities.getUuid();
-      sheets.workouts.getRange(sheets.workouts.getLastRow() + 1, 1, 1, WORKOUT_HEADERS.length)
-        .setValues([[planId, String(plan[1]), String(plan[2]), String(plan[3]), exerciseId, name, targetSets, targetReps, order, true]]);
+      if (matches.length) {
+        const rowNumber = matches[0].index + 2;
+        sheets.workouts.getRange(rowNumber, 7, 1, 2).setValues([[targetSets, targetReps]]);
+        sheets.workouts.getRange(rowNumber, 10).setValue(true);
+      } else {
+        const order = Math.max(0, ...rows.map(row => Number(row[8]) || 0)) + 1;
+        const exerciseId = 'exercise-' + Utilities.getUuid();
+        sheets.workouts.getRange(sheets.workouts.getLastRow() + 1, 1, 1, WORKOUT_HEADERS.length)
+          .setValues([[planId, String(plan[1]), String(plan[2]), String(plan[3]), exerciseId, name, targetSets, targetReps, order, true]]);
+      }
     }
   } finally {
     lock.releaseLock();
@@ -265,6 +278,34 @@ function archiveExercise(input) {
     const rowNumber = dataRows_(sheet).findIndex(row => String(row[0]) === planId && String(row[4]) === exerciseId) + 2;
     if (rowNumber < 2) throw new Error('Exercise not found.');
     sheet.getRange(rowNumber, 10).setValue(false);
+  } finally {
+    lock.releaseLock();
+  }
+  return getAppData();
+}
+
+function reorderExercises(input) {
+  const planId = clean_(input && input.planId, 60);
+  const exerciseIds = input && input.exerciseIds;
+  if (!planId || !Array.isArray(exerciseIds) || !exerciseIds.length || exerciseIds.length > 100) {
+    throw new Error('Choose exercises to reorder.');
+  }
+  const ids = exerciseIds.map(id => clean_(id, 100));
+  if (ids.some(id => !id) || new Set(ids).size !== ids.length) throw new Error('Invalid exercise order.');
+
+  const sheet = ensureSheets_().workouts;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const activeRows = dataRows_(sheet)
+      .map((row, index) => ({ row, rowNumber: index + 2 }))
+      .filter(item => String(item.row[0]) === planId && String(item.row[4]).trim() &&
+        item.row[9] !== false && String(item.row[9]).toLowerCase() !== 'false');
+    const byId = new Map(activeRows.map(item => [String(item.row[4]), item.rowNumber]));
+    if (activeRows.length !== ids.length || ids.some(id => !byId.has(id))) {
+      throw new Error('Workout changed. Refresh and try reordering again.');
+    }
+    ids.forEach((id, index) => sheet.getRange(byId.get(id), 9).setValue(index + 1));
   } finally {
     lock.releaseLock();
   }

@@ -341,6 +341,56 @@
       pointer-events: none;
     }
 
+    .exercise.is-dragging {
+      opacity: .28;
+    }
+
+    .exercise-drag-ghost {
+      position: fixed;
+      z-index: 1000;
+      margin: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface);
+      box-shadow: 0 12px 28px rgba(12, 54, 35, .22);
+      pointer-events: none;
+      will-change: top;
+    }
+
+    .exercise-drag-ghost::before {
+      display: none;
+    }
+
+    .exercise-heading {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .exercise-heading-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .exercise-reorder-handle {
+      flex: none;
+      width: 30px;
+      min-height: 36px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .exercise-reorder-handle:active { cursor: grabbing; }
+    .exercise-reorder-handle:disabled { opacity: .3; cursor: default; }
+    .exercise-reorder-handle:focus-visible { outline: 2px solid var(--success); }
+
     .exercise-name {
       display: block;
       width: 100%;
@@ -1287,7 +1337,8 @@
     let sheetMutationQueue = Promise.resolve();
     let pendingSheetMutations = 0;
     let supportsDatedChoices = false;
-    const SHEET_CACHE_KEY = "trainingSheetSnapshotV1";
+    const SHEET_CACHE_KEY = "trainingSheetSnapshotV2";
+    const SHEET_CACHE_MAX_AGE_MS = 15 * 60 * 1000;
 
     function finishStartup() {
       document.body.classList.add("app-ready");
@@ -1297,7 +1348,9 @@
     function loadSheetCache() {
       try {
         const cached = JSON.parse(localStorage.getItem(SHEET_CACHE_KEY) || "null");
-        return cached?.day === getDateKey() && Array.isArray(cached.data?.plans)
+        return cached?.day === getDateKey() &&
+          Date.now() - cached.savedAt < SHEET_CACHE_MAX_AGE_MS &&
+          Array.isArray(cached.data?.plans)
           ? cached.data : null;
       } catch (error) {
         console.warn("Could not load cached Sheets data.", error);
@@ -1308,7 +1361,7 @@
     function saveSheetCache(data) {
       if (!Array.isArray(data?.plans)) return;
       try {
-        localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify({ day: getDateKey(), data }));
+        localStorage.setItem(SHEET_CACHE_KEY, JSON.stringify({ day: getDateKey(), savedAt: Date.now(), data }));
       } catch (error) {
         console.warn("Could not cache Sheets data.", error);
       }
@@ -2100,9 +2153,27 @@
       const savedRows = workoutLog.history.filter(entry =>
         entry.date === date && entry.dayId === day.id
       );
+      let migratedDrafts = false;
+      let migratedCompletion = false;
 
       day.exercises.forEach((exercise, index) => {
-        const key = `${state.selectedDay}|${day.id}-${exercise[3] ?? index}`;
+        const legacyKey = `${state.selectedDay}|${day.id}-${exercise[3] ?? index}`;
+        const key = exercise[4] ? `${state.selectedDay}|${day.id}-${exercise[4]}` : legacyKey;
+        if (key !== legacyKey) {
+          const drafts = workoutLog.drafts[draftKey];
+          if (drafts && Object.hasOwn(drafts, legacyKey)) {
+            if (!Object.hasOwn(drafts, key)) drafts[key] = drafts[legacyKey];
+            delete drafts[legacyKey];
+            migratedDrafts = true;
+          }
+          if (Object.hasOwn(state.completedExercises, legacyKey)) {
+            if (!Object.hasOwn(state.completedExercises, key)) {
+              state.completedExercises[key] = state.completedExercises[legacyKey];
+            }
+            delete state.completedExercises[legacyKey];
+            migratedCompletion = true;
+          }
+        }
         const savedEntry = savedRows.find(entry => entry.key === key || entry.name === exercise[0]);
         const draftEntry = workoutLog.drafts[draftKey]?.[key];
         const draft = { ...savedEntry, ...draftEntry };
@@ -2111,8 +2182,19 @@
           ? getPreviousNote(exercise[0]) : "";
         const row = document.createElement("div");
         row.className = `exercise${state.completedExercises[key] ? " done" : ""}`;
+        row.dataset.exerciseId = exercise[4] || "";
 
         const heading = document.createElement("div");
+        heading.className = "exercise-heading";
+        const headingText = document.createElement("div");
+        headingText.className = "exercise-heading-text";
+        const handle = document.createElement("button");
+        handle.type = "button";
+        handle.className = "exercise-reorder-handle";
+        handle.textContent = "⠿";
+        handle.title = `Drag to reorder ${exercise[0]}`;
+        handle.setAttribute("aria-label", `Reorder ${exercise[0]}. Use arrow keys to move it.`);
+        handle.disabled = !exercise[4] || day.exercises.length < 2 || day.exercises.some(item => !item[4]);
         const name = document.createElement("button");
         name.type = "button";
         name.className = "exercise-name";
@@ -2128,7 +2210,8 @@
           renderWorkout();
           document.getElementById("workoutSaveStatus").textContent = "Unsaved changes";
         });
-        heading.append(name);
+        headingText.append(name);
+        heading.append(handle, headingText);
         let menu = null;
         if (exercise[4]) {
           menu = document.createElement("details");
@@ -2232,12 +2315,18 @@
         notePreview.className = "exercise-note-preview";
         notePreview.textContent = noteInput.value || previousNote || "";
         notePreview.hidden = !notePreview.textContent;
-        heading.append(notePreview);
+        headingText.append(notePreview);
 
         row.append(heading, details, noteButton);
         if (menu) row.append(menu);
         list.append(row);
       });
+
+      if (migratedDrafts) saveWorkoutLog();
+      if (migratedCompletion) {
+        saveState(false);
+        queueUiSave();
+      }
 
       const addRow = document.createElement("div");
       addRow.className = "exercise-add-row";
@@ -2265,7 +2354,7 @@
         let rows;
         try {
           rows = day.exercises.flatMap((exercise, index) => {
-            const key = `${state.selectedDay}|${day.id}-${exercise[3] ?? index}`;
+            const key = `${state.selectedDay}|${day.id}-${exercise[4] || (exercise[3] ?? index)}`;
             const savedEntry = priorRows.find(entry => entry.key === key || entry.name === exercise[0]);
             const draft = { ...savedEntry, ...drafts[key] };
             if (!state.completedExercises[key] && !draft.touched && !savedEntry) {
@@ -2276,7 +2365,7 @@
               throw new Error(`Enter sets from 0 to 30 for ${exercise[0]}.`);
             }
             return [{
-              id: key,
+              id: savedEntry?.key || key,
               name: exercise[0],
               sets,
               reps: String(draft?.reps ?? exercise[2] ?? "").trim(),
@@ -2312,6 +2401,116 @@
             },
             onError: error => { status.textContent = `Workout not saved to Sheets: ${error.message}`; }
           });
+      });
+    }
+
+    function setupExerciseReorder() {
+      const list = document.getElementById("exerciseList");
+      let dragging = null;
+
+      const rows = () => [...list.querySelectorAll(".exercise")];
+      const rowIds = () => rows().map(row => row.dataset.exerciseId);
+      const commitOrder = (previousIds, focusId) => {
+        const exerciseIds = rowIds();
+        if (exerciseIds.join("|") === previousIds.join("|")) return;
+        const planId = getActiveWorkoutId();
+        const source = schedule.find(plan => plan.id === planId) ||
+          workoutLog.customPlans.find(plan => plan.id === planId);
+        const previousExercises = [...(source?.exercises || [])];
+        const byId = new Map(previousExercises.map(exercise => [exercise[4], exercise]));
+        if (exerciseIds.length !== previousExercises.length || exerciseIds.some(id => !byId.has(id))) {
+          renderWorkout();
+          return;
+        }
+        const previousOrders = previousExercises.map(exercise => exercise[3]);
+        source.exercises = exerciseIds.map((id, index) => {
+          const exercise = byId.get(id);
+          exercise[3] = index;
+          return exercise;
+        });
+        renderWorkout();
+        rows().find(row => row.dataset.exerciseId === focusId)
+          ?.querySelector(".exercise-reorder-handle")?.focus();
+        document.getElementById("workoutSaveStatus").textContent = "Saving exercise order…";
+        sendSheetInBackground("reorderExercises", { planId, exerciseIds }, {
+          onError: error => {
+            previousExercises.forEach((exercise, index) => { exercise[3] = previousOrders[index]; });
+            source.exercises = previousExercises;
+            renderWorkout();
+            document.getElementById("workoutSaveStatus").textContent = `Could not save order: ${error.message}`;
+          }
+        });
+      };
+
+      list.addEventListener("pointerdown", event => {
+        const handle = event.target.closest(".exercise-reorder-handle");
+        if (!handle || handle.disabled) return;
+        const row = handle.closest(".exercise");
+        dragging = {
+          pointerId: event.pointerId, row, startX: event.clientX, startY: event.clientY,
+          previousIds: rowIds(), moved: false
+        };
+        event.preventDefault();
+      });
+      document.addEventListener("pointermove", event => {
+        if (!dragging || event.pointerId !== dragging.pointerId || !dragging.row.isConnected) return;
+        if (!dragging.moved && Math.hypot(event.clientX - dragging.startX, event.clientY - dragging.startY) < 5) return;
+        if (!dragging.moved) {
+          dragging.moved = true;
+          const rect = dragging.row.getBoundingClientRect();
+          dragging.grabOffset = event.clientY - rect.top;
+          dragging.ghost = dragging.row.cloneNode(true);
+          dragging.ghost.classList.add("exercise-drag-ghost");
+          dragging.ghost.setAttribute("aria-hidden", "true");
+          dragging.ghost.style.left = `${rect.left}px`;
+          dragging.ghost.style.width = `${rect.width}px`;
+          document.body.append(dragging.ghost);
+          dragging.row.classList.add("is-dragging");
+        }
+        event.preventDefault();
+        dragging.ghost.style.top = `${event.clientY - dragging.grabOffset}px`;
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest(".exercise");
+        if (!target || target === dragging.row || target.parentElement !== list) return;
+        const after = event.clientY > target.getBoundingClientRect().top + target.offsetHeight / 2;
+        const reference = after ? target.nextSibling : target;
+        if (reference === dragging.row || dragging.row.nextSibling === reference) return;
+        rows().forEach(row => row.getAnimations().forEach(animation => animation.cancel()));
+        const oldPositions = new Map(rows().map(row => [row, row.getBoundingClientRect().top]));
+        list.insertBefore(dragging.row, reference);
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          rows().forEach(row => {
+            if (row === dragging.row) return;
+            const offset = oldPositions.get(row) - row.getBoundingClientRect().top;
+            if (offset) row.animate([
+              { transform: `translateY(${offset}px)` }, { transform: "translateY(0)" }
+            ], { duration: 170, easing: "ease-out" });
+          });
+        }
+      });
+      document.addEventListener("pointerup", event => {
+        if (!dragging || event.pointerId !== dragging.pointerId) return;
+        const { row, previousIds, moved, ghost } = dragging;
+        dragging = null;
+        ghost?.remove();
+        row.classList.remove("is-dragging");
+        if (moved && row.isConnected) commitOrder(previousIds, row.dataset.exerciseId);
+      });
+      document.addEventListener("pointercancel", event => {
+        if (!dragging || event.pointerId !== dragging.pointerId) return;
+        dragging.ghost?.remove();
+        dragging = null;
+        renderWorkout();
+      });
+      list.addEventListener("keydown", event => {
+        const handle = event.target.closest(".exercise-reorder-handle");
+        if (!handle || handle.disabled || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+        const row = handle.closest(".exercise");
+        const previousIds = rowIds();
+        const sibling = event.key === "ArrowUp" ? row.previousElementSibling : row.nextElementSibling;
+        if (!sibling?.classList.contains("exercise")) return;
+        event.preventDefault();
+        list.insertBefore(row, event.key === "ArrowUp" ? sibling : sibling.nextSibling);
+        commitOrder(previousIds, row.dataset.exerciseId);
       });
     }
 
@@ -2536,8 +2735,11 @@
       document.getElementById("workoutItemSave").addEventListener("click", () => {
         const planId = typeSelect.value;
         const plan = getDayById(planId);
-        const existingId = archivedSelect.value;
         const name = nameInput.value.trim();
+        const matchingArchived = !archivedSelect.value && name
+          ? (archivedExercises[planId] || []).find(item => item.name.trim().toLowerCase() === name.toLowerCase())
+          : null;
+        const existingId = archivedSelect.value || matchingArchived?.id || "";
         const sets = Number(setsInput.value);
         const reps = repsInput.value.trim();
         const error = document.getElementById("workoutItemError");
@@ -2589,6 +2791,19 @@
               renderWorkout();
               error.textContent = failure.message;
               dialog.showModal();
+              if (/already in this workout/i.test(failure.message)) {
+                connectSheet().then(() => {
+                  updateArchivedOptions();
+                  const restorable = (archivedExercises[planId] || []).find(item =>
+                    item.name.trim().toLowerCase() === name.toLowerCase()
+                  );
+                  if (restorable) {
+                    archivedSelect.value = restorable.id;
+                    updateExerciseFields();
+                    error.textContent = `${restorable.name} was hidden. Choose Add exercise to restore it.`;
+                  }
+                });
+              }
             }
           });
       });
@@ -2603,7 +2818,7 @@
 
     function autoCompleteDay(dayId) {
       const day = getDayById(dayId === state.selectedDay ? getActiveWorkoutId() : dayId);
-      const keys = day.exercises.map((exercise, index) => `${dayId}|${day.id}-${exercise[3] ?? index}`);
+      const keys = day.exercises.map((exercise, index) => `${dayId}|${day.id}-${exercise[4] || (exercise[3] ?? index)}`);
       const completedCount = keys.filter(key => state.completedExercises[key]).length;
       state.completedDays[dayId] = day.exercises.length > 0 && completedCount === day.exercises.length;
     }
@@ -2627,6 +2842,7 @@
     setupDayCompletion();
     setupSetTracker();
     setupWorkoutSave();
+    setupExerciseReorder();
     setupNotesDialog();
     setupWorkoutDialog();
     setupWorkoutItemDialog();
